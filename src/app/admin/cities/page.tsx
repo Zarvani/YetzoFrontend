@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Building2, Plus, CheckCircle2, RefreshCw, X, Loader2, MapPin, Pencil, Trash2, AlertTriangle } from 'lucide-react';
+import { Plus, CheckCircle2, RefreshCw, X, Loader2, Pencil, Trash2, AlertTriangle } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface CityItem {

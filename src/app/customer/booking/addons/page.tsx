@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus, Check, ShieldCheck, Tag, ArrowRight, Wrench } from 'lucide-react';
+import { ArrowLeft, Check, ArrowRight, Wrench } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { useBookingStore } from '@/store/useBookingStore';
 

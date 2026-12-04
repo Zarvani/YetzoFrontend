@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Calendar, ArrowLeft, Clock, Check, Save, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
+import { Calendar, ArrowLeft, Clock, Save, Loader2, CheckCircle2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface DaySchedule {

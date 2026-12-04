@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, MapPin, Navigation, Phone, CheckCircle2, ShieldCheck, Video, DollarSign, Clock, PlusCircle, AlertTriangle, Key, Loader2 } from 'lucide-react';
+import { ArrowLeft, MapPin, Navigation, Phone, CheckCircle2, Video, PlusCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function ProJobDetailContent() {

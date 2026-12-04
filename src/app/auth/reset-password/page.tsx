@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, CheckCircle2, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
 
 function ResetPasswordContent() {
   const router = useRouter();

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Radio, Users, MapPin, Zap, RefreshCw, Video } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { LiveTrackingMap } from '@/components/tracking/LiveTrackingMap';
 import { apiClient } from '@/lib/apiClient';
 

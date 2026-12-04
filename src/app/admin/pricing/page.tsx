@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { DollarSign, Percent, Plus, RefreshCw, CheckCircle2, Save, Loader2, X } from 'lucide-react';
+import { DollarSign, Plus, RefreshCw, Loader2, X } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface PricingRuleItem {

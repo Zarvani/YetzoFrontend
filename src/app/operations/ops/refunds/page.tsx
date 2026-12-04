@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { DollarSign, RefreshCw, CheckCircle2, AlertCircle, ArrowUpRight, ShieldCheck, Eye, Loader2 } from 'lucide-react';
+import { DollarSign, RefreshCw, CheckCircle2, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface RefundItem {

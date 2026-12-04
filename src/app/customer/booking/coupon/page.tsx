@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Tag, Check, AlertCircle, Percent, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Tag, Check, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { useBookingStore } from '@/store/useBookingStore';
 

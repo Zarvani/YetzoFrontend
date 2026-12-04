@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, User, Phone, MapPin, Calendar, Clock, ShieldCheck, Video, RefreshCw, AlertTriangle, CheckCircle2, DollarSign, UserCheck, Loader2 } from 'lucide-react';
+import { ArrowLeft, Video, AlertTriangle, CheckCircle2, UserCheck, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function OpsBookingDetailContent() {

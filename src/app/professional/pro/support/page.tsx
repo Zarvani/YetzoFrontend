@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LifeBuoy, ArrowLeft, PhoneCall, AlertTriangle, Send, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
+import { LifeBuoy, ArrowLeft, PhoneCall, AlertTriangle, Send, CheckCircle2, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function ProfessionalSupportPage() {

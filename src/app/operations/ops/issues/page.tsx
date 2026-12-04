@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertCircle, RefreshCw, Star, Wrench, CheckCircle2, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, RefreshCw, Star, ShieldCheck, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function OpsIssuesPage() {

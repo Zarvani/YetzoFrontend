@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, Phone, ArrowRight, AlertCircle, Sparkles, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowRight, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 
 export default function ProfessionalLoginPage() {
   const router = useRouter();

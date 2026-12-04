@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, Filter, RefreshCw, Calendar, Clock, Video, Eye, ArrowUpDown, ChevronRight, CheckCircle2, AlertTriangle, XCircle, Loader2 } from 'lucide-react';
+import { Search, RefreshCw, Video, Eye, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface BookingItem {

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, CheckCircle2, ChevronRight, FileText, Award, Calendar, Video, ArrowRight, UserCheck, Loader2 } from 'lucide-react';
+import { ShieldCheck, ChevronRight, FileText, Award, Calendar, Video, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface ChecklistStep {

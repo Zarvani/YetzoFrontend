@@ -55,7 +55,8 @@ export default function CustomerLayout({
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null);
-    window.location.href = "/auth/login";
+    router.replace('/auth/login');
+    router.refresh();
   };
 
   // If on booking route, render full-width without the Customer Account sidebar

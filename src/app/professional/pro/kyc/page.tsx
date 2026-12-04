@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, ArrowLeft, CheckCircle2, AlertCircle, Save, ArrowRight, Loader2 } from 'lucide-react';
+import { ShieldCheck, ArrowLeft, CheckCircle2, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function ProfessionalKycPage() {

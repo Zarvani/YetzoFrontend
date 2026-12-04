@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle, RefreshCw, ShieldAlert, PhoneCall, CheckCircle2, Eye, Clock, MessageSquare, Loader2 } from 'lucide-react';
+import { AlertTriangle, RefreshCw, ShieldAlert, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface EscalationTicket {

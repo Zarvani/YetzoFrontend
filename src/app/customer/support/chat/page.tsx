@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Send, MessageSquare, Shield, User, Clock } from 'lucide-react';
+import { ArrowLeft, Send, MessageSquare } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function CustomerChatPageContent() {

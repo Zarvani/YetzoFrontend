@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Radio, ArrowLeft, Zap, MapPin, Clock, CheckCircle2, ShieldCheck, Loader2 } from 'lucide-react';
+import { Radio, ArrowLeft, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function ProfessionalAvailabilityPage() {

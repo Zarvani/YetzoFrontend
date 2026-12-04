@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShieldCheck, Phone, Zap, ArrowRight, AlertCircle, Loader2, Clock, CheckCircle2 } from 'lucide-react';
+import { Zap, ArrowRight, AlertCircle, Loader2, Clock, CheckCircle2 } from 'lucide-react';
 
 export default function CustomerSignupPage() {
   const router = useRouter();

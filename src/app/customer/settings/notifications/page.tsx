@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, MessageSquare, Smartphone, Mail, ShieldCheck, Check, Save } from 'lucide-react';
+import { ArrowLeft, Bell, MessageSquare, Smartphone, Mail, Check, Save } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function NotificationsSettingsPage() {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { CreditCard, DollarSign, RefreshCw, CheckCircle2, ShieldCheck, ArrowUpRight, Loader2 } from 'lucide-react';
+import { CreditCard, RefreshCw, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface PaymentItem {

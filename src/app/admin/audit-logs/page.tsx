@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, RefreshCw, Search, Filter, Loader2 } from 'lucide-react';
+import { ShieldCheck, RefreshCw, Search, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface AuditLog {

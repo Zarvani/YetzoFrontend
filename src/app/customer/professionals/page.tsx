@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Users, Star, CheckCircle2, ShieldCheck, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Star, CheckCircle2, ShieldCheck, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function CustomerProfessionalsDirectoryPage() {

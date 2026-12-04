@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Award, ArrowLeft, Star, TrendingUp, CheckCircle2, ShieldCheck, Zap, Video, Loader2 } from 'lucide-react';
+import { Award, ArrowLeft, Star } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function ProfessionalPerformancePage() {

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Tag, Sparkles, Check, Copy } from 'lucide-react';
+import { Tag, Sparkles } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function OffersPage() {

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { XCircle, RefreshCw, Eye, ShieldCheck, AlertCircle, CheckCircle2, DollarSign, Loader2 } from 'lucide-react';
+import { XCircle, RefreshCw, CheckCircle2, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function OpsCancellationsPage() {

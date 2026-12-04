@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Shield, EyeOff, Video, PhoneCall, Download, Trash2, Check, AlertCircle, Save } from 'lucide-react';
+import { ArrowLeft, Shield, EyeOff, Video, PhoneCall, Download, Trash2, Check, Save } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function PrivacySettingsPage() {

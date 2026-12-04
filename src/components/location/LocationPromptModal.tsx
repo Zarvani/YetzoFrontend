@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { MapPin, Navigation, X, Check, Loader2, AlertCircle } from 'lucide-react';
+import { MapPin, Navigation, X, Loader2, AlertCircle } from 'lucide-react';
 import { useLocationStore } from '@/store/useLocationStore';
 
 export function LocationPromptModal() {

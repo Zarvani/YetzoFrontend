@@ -17,22 +17,16 @@ function BookingScheduleContent() {
 
   // Mode: 'instant' | 'later' | 'recurring' (Yetzo daily pass)
   const [bookingMode, setBookingMode] = useState<'instant' | 'later' | 'recurring'>('instant');
-  const [selectedDate, setSelectedDate] = useState(storedDate || '');
+  const [selectedDate, setSelectedDate] = useState(
+    () => storedDate || new Date().toISOString().split('T')[0]
+  );
   const [selectedTime, setSelectedTime] = useState(storedTime || '10:00:00');
   const [selectedSlotLabel, setSelectedSlotLabel] = useState('10:00 AM - 12:00 PM');
   const [recurringFrequency, setRecurringFrequency] = useState<'daily' | 'alternate' | 'weekdays'>('daily');
   const [availableSlots, setAvailableSlots] = useState<BookingSlotItem[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [nextDays, setNextDays] = useState<Array<{ dateStr: string; dayName: string; dateNum: number; month: string }>>([]);
-
-  useEffect(() => {
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
-    if (!selectedDate) {
-      setSelectedDate(todayStr);
-    }
-
-    const days = Array.from({ length: 7 }, (_, i) => {
+  const [nextDays] = useState<Array<{ dateStr: string; dayName: string; dateNum: number; month: string }>>(() =>
+    Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() + i);
       return {
@@ -41,9 +35,8 @@ function BookingScheduleContent() {
         dateNum: d.getDate(),
         month: d.toLocaleDateString('en-US', { month: 'short' }),
       };
-    });
-    setNextDays(days);
-  }, []);
+    })
+  );
 
   // Production curated time windows matching Yetzo hyper-local dispatch
   const fallbackWindows = [

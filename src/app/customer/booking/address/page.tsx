@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ShieldCheck, MapPin, User, Phone, CheckCircle2, Building, HeartHandshake } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldCheck, User, HeartHandshake } from 'lucide-react';
 import { BookingStepper } from '@/components/booking/BookingStepper';
 import { BookingAddressSelector } from '@/components/booking/BookingAddressSelector';
 import { useBookingStore } from '@/store/useBookingStore';

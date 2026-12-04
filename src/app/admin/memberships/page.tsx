@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Crown, Plus, CheckCircle2, RefreshCw, Loader2, Save, X } from 'lucide-react';
+import { Crown, Plus, CheckCircle2, RefreshCw, Loader2, X } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface MembershipPlan {

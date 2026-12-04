@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Star, CheckCircle2, ShieldCheck, Wrench, Award, Clock, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Star, CheckCircle2, ShieldCheck, Award, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function ProfessionalDetailPageContent() {

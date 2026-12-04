@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldAlert, ArrowLeft, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+
 
 export default function AccountRecoveryPage() {
   const router = useRouter();

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Settings, ArrowLeft, User, Phone, MapPin, Video, LogOut, ShieldCheck, Check, Save, Loader2 } from 'lucide-react';
+import { Settings, ArrowLeft, LogOut, Check, Save } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function ProfessionalSettingsPage() {

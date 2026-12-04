@@ -3,7 +3,7 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { MapPin, ChevronDown, ShieldCheck, Zap, User, LogOut } from "lucide-react"
+import { ChevronDown, Zap, User, LogOut } from "lucide-react"
 import { useLocationStore } from "@/store/useLocationStore"
 
 export function Header() {
@@ -45,7 +45,7 @@ export function Header() {
       window.removeEventListener("storage", checkAuth)
       window.removeEventListener("auth-state-changed", checkAuth)
     }
-  }, [])
+  }, [fetchCities])
 
   const handleLogout = async () => {
     localStorage.removeItem("access_token")
@@ -53,7 +53,8 @@ export function Header() {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null)
     setUserLoggedIn(false)
     window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: false } }))
-    window.location.href = "/"
+    router.replace("/")
+    router.refresh()
   }
 
   return (

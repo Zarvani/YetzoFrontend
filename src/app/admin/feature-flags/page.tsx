@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ToggleLeft, ToggleRight, CheckCircle2, ShieldAlert, Sparkles, Video, Zap, RefreshCw, Save } from 'lucide-react';
+import { ToggleLeft, ToggleRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 interface FeatureFlag {
   id: string;
@@ -12,87 +13,48 @@ interface FeatureFlag {
   enabled: boolean;
 }
 
-const DEFAULT_FLAGS: FeatureFlag[] = [
-  {
-    id: 'ff-1',
-    key: 'YETZO_BODYCAM_RECORDING',
-    name: 'Yetzo Verified: Tamper-proof Bodycam Audio/Video',
-    desc: 'Mandates field technician bodycam recording with 48h anonymized encrypted storage and customer safety badge.',
-    benchmark: 'YETZO Benchmark',
-    enabled: true,
-  },
-  {
-    id: 'ff-2',
-    key: 'YETZO INSTANT_15MIN_DISPATCH',
-    name: 'Yetzo Instant 10-15 Min Instant Arrival SLA Engine',
-    desc: 'Enables quick-commerce micro-cluster dispatch algorithm with candidate sequencing and real-time countdown timer.',
-    benchmark: 'YETZO INSTANT Benchmark',
-    enabled: true,
-  },
-  {
-    id: 'ff-3',
-    key: 'YETZO_30DAY_WARRANTY',
-    name: 'Yetzo Certified 30-Day Free Re-work Service Guarantee',
-    desc: 'Enables customer claim workflow with photographic evidence upload and free senior technician re-dispatch.',
-    benchmark: 'YETZO CERTIFIED Benchmark',
-    enabled: true,
-  },
-  {
-    id: 'ff-4',
-    key: 'YETZO_CLUB_MEMBERSHIP',
-    name: 'Yetzo Club Plus Membership Subscription Program',
-    desc: 'Unlocks 15% flat chore discount, zero convenience/safety fees, and priority dispatch in booking queue.',
-    benchmark: 'YETZO CERTIFIED Plus Benchmark',
-    enabled: true,
-  },
-  {
-    id: 'ff-5',
-    key: 'MULTI_CHORE_STACKING_DISCOUNT',
-    name: 'Multi-Chore Task Stacking 15% Bundle Discount',
-    desc: 'Applies automated 15% discount on cart subtotal when a homeowner books 2 or more distinct chore services.',
-    benchmark: 'YETZO Stacking Benchmark',
-    enabled: true,
-  },
-  {
-    id: 'ff-6',
-    key: 'LIVE_GPS_MAP_TELEMETRY',
-    name: 'Bi-Directional WebSocket GPS Driver Tracking',
-    desc: 'Broadcasts partner vehicle GPS coordinates to customer map view every 5 seconds over Channels group.',
-    benchmark: 'Core Telemetry',
-    enabled: true,
-  },
-];
-
 export default function AdminFeatureFlagsPage() {
-  const [flags, setFlags] = useState<FeatureFlag[]>(DEFAULT_FLAGS);
+  const [flags, setFlags] = useState<FeatureFlag[]>([]);
+  const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('yetzo_feature_flags');
-      if (stored) {
-        try {
-          setFlags(JSON.parse(stored));
-        } catch {
-          // ignore error
-        }
+    let active = true;
+    const loadFlags = async () => {
+      try {
+        const json = await apiClient('/admin-core/feature-flags/');
+        if (!active) return;
+        setFlags(extractList<FeatureFlag>(json));
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : 'Failed to load feature flags.');
+      } finally {
+        if (active) setLoading(false);
       }
-    }
+    };
+    loadFlags();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const toggleFlag = (id: string) => {
-    setFlags((prev) => {
-      const updated = prev.map((f) => (f.id === id ? { ...f, enabled: !f.enabled } : f));
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('yetzo_feature_flags', JSON.stringify(updated));
-      }
-      return updated;
-    });
-
+  const toggleFlag = async (id: string) => {
     const target = flags.find((f) => f.id === id);
-    const nextState = !target?.enabled;
-    setFeedback(`Feature flag ${target?.key} switched to ${nextState ? 'ENABLED' : 'DISABLED'}.`);
-    setTimeout(() => setFeedback(null), 3000);
+    if (!target) return;
+    const nextState = !target.enabled;
+    setError(null);
+
+    try {
+      await apiClient(`/admin-core/feature-flags/${id}/`, {
+        method: 'PATCH',
+        body: { enabled: nextState },
+      });
+      setFlags((prev) => prev.map((f) => (f.id === id ? { ...f, enabled: nextState } : f)));
+      setFeedback(`Feature flag ${target.key} switched to ${nextState ? 'ENABLED' : 'DISABLED'}.`);
+      setTimeout(() => setFeedback(null), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update feature flag.');
+    }
   };
 
   return (
@@ -107,7 +69,7 @@ export default function AdminFeatureFlagsPage() {
             Enterprise Feature Flags & Rollout Controls
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Toggle dark-dispatch velocity, bodycam encryption, and warranty guarantee engines (browser-local preview state).
+            Toggle dark-dispatch velocity, bodycam encryption, and warranty guarantee engines backed by PostgreSQL state.
           </p>
         </div>
 
@@ -118,9 +80,18 @@ export default function AdminFeatureFlagsPage() {
         </div>
       </div>
 
-      <div className="p-3 bg-amber-50 border border-amber-200 rounded-sm text-xs text-amber-900">
-        Browser Preview Only: Flag toggles persist in local browser storage and are not synced to the backend runtime yet.
-      </div>
+      {loading && (
+        <div className="p-4 bg-white border border-slate-200 rounded-sm text-xs text-slate-500">
+          Loading backend feature flags...
+        </div>
+      )}
+
+      {error && (
+        <div className="p-3 bg-red-50 border border-red-200 rounded-sm text-xs text-red-700 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {feedback && (
         <div className="p-3 bg-blue-50 border border-blue-200 rounded-sm text-xs text-blue-800 flex items-center gap-2">

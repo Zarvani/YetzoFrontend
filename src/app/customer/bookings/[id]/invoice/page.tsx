@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Printer, Download, CheckCircle2, ShieldCheck, Building } from 'lucide-react';
+import { ArrowLeft, Printer, Download, ShieldCheck } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function BookingInvoiceContent() {

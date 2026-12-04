@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Search, ArrowLeft, ArrowRight, Star, Clock, Tag } from 'lucide-react';
+import { Search, ArrowLeft, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function CustomerSearchPageContent() {

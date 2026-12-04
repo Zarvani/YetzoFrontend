@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Zap, ShieldCheck, Star, CheckCircle2, UserCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowLeft, Zap, Star, CheckCircle2, UserCheck, ArrowRight, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function BookingProfessionalContent() {

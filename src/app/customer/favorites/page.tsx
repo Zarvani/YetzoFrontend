@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Heart, ArrowRight, Star, Clock } from 'lucide-react';
+import { ArrowLeft, Heart, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function CustomerFavoritesPage() {

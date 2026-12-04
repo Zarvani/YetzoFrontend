@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, PlusCircle, CheckCircle2, ShieldCheck, DollarSign, Send, Loader2 } from 'lucide-react';
+import { ArrowLeft, PlusCircle, CheckCircle2, Send, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface AddonPart {

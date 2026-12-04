@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Layout, Plus, Image as ImageIcon, FileText, CheckCircle2, RefreshCw, Loader2, X, Trash2, ExternalLink } from 'lucide-react';
+import { Plus, Image as ImageIcon, FileText, CheckCircle2, RefreshCw, Loader2, X, Trash2, ExternalLink } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface BannerItem {

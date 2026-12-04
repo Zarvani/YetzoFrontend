@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Users, Search, RefreshCw, Crown, Phone, Mail, Loader2 } from 'lucide-react';
+import { Users, Search, RefreshCw, Crown, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface CustomerItem {

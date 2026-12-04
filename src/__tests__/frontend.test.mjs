@@ -96,3 +96,14 @@ test('auth flows no longer reference legacy 4-digit OTPs or silent error redirec
   assert.ok(!trackPageSrc.includes("'4829'"));
   assert.ok(!trackPageSrc.includes("9999999999"));
 });
+
+test('admin settings and feature flags pages persist via backend API without localStorage mocks', () => {
+  const frontendRoot = join(import.meta.dirname, '..');
+  const settingsSrc = readFileSync(join(frontendRoot, 'app/admin/settings/page.tsx'), 'utf8');
+  const flagsSrc = readFileSync(join(frontendRoot, 'app/admin/feature-flags/page.tsx'), 'utf8');
+
+  assert.ok(!settingsSrc.includes('localStorage'));
+  assert.ok(settingsSrc.includes('/admin-core/settings/'));
+  assert.ok(!flagsSrc.includes('localStorage'));
+  assert.ok(flagsSrc.includes('/admin-core/feature-flags/'));
+});

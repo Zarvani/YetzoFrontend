@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileText, Download, Check, Calendar, ArrowRight, Loader2 } from 'lucide-react';
+import { Download, Check, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface ReportConfig {

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Briefcase, RefreshCw, Search, Eye, Filter, Loader2, Video } from 'lucide-react';
+import { Briefcase, RefreshCw, Search, Eye, Loader2, Video } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function AdminBookingsPage() {

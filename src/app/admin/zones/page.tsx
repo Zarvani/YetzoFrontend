@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { MapPin, Plus, CheckCircle2, Zap, ShieldCheck, RefreshCw, X, Loader2 } from 'lucide-react';
+import { Plus, CheckCircle2, Zap, RefreshCw, X, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface ZoneItem {

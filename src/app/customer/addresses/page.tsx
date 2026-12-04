@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
-import { Plus, X, MapPin, Building, Home, Briefcase, Trash2, CheckCircle2 } from 'lucide-react';
+import { Plus, X, MapPin, Home, Briefcase, Trash2 } from 'lucide-react';
 
 export default function AddressesPage() {
   const router = useRouter();

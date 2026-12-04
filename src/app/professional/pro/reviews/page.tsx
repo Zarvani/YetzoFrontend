@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Star, ArrowLeft, RefreshCw, ThumbsUp, MessageSquare, Loader2 } from 'lucide-react';
+import { Star, ArrowLeft, RefreshCw, ThumbsUp, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface ReviewItem {

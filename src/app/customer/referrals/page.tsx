@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Gift, Copy, Check, Share2, Users, Wallet, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Gift, Copy, Check, Share2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function CustomerReferralsPage() {

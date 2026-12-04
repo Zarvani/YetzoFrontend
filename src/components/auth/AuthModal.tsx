@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { X, ShieldCheck, ArrowRight, Phone, Lock, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { X, ShieldCheck, ArrowRight, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuthModalStore } from '@/store/useAuthModalStore';
 
 export function AuthModal() {

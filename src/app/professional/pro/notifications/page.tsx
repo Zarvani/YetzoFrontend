@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Bell, ArrowLeft, Check, RefreshCw, Zap, DollarSign, ShieldCheck, Loader2 } from 'lucide-react';
+import { Bell, ArrowLeft, RefreshCw, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface NotificationItem {

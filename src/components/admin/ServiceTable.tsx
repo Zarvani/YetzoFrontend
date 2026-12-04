@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { MoreHorizontal, Edit, Trash2 } from "lucide-react"
+import { Edit, Trash2 } from "lucide-react"
 
 interface ServiceTableProps {
   services: any[];

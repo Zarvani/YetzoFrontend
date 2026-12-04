@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Wrench, ArrowLeft, Check, Clock, DollarSign, ArrowRight, Loader2, Save } from 'lucide-react';
+import { Wrench, ArrowLeft, Clock, ArrowRight, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface ServiceItem {

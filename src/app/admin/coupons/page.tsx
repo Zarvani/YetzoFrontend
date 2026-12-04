@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Tag, Plus, RefreshCw, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Tag, Plus, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface CouponItem {

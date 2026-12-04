@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Bell, Send, CheckCircle2, AlertCircle, Users, Loader2 } from 'lucide-react';
+import { Bell, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function AdminNotificationsPage() {

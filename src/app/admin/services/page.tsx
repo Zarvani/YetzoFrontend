@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Tag, Plus, Search, RefreshCw, CheckCircle2, Clock, Loader2, Pencil, Trash2, AlertTriangle, X } from 'lucide-react';
+import { Plus, Search, RefreshCw, CheckCircle2, Loader2, Pencil, Trash2, AlertTriangle, X } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface CategoryItem {

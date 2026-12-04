@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Monitor, Smartphone, Globe, ShieldCheck, LogOut, Check, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, Monitor, Smartphone, Globe, LogOut, Check, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 interface DeviceSession {

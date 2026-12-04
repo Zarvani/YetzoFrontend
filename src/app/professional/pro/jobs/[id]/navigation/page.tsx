@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Navigation, Phone, CheckCircle2, MapPin, Clock, Loader2 } from 'lucide-react';
+import { ArrowLeft, Phone, CheckCircle2, MapPin, Clock, Loader2 } from 'lucide-react';
 import { LiveTrackingMap } from '@/components/tracking/LiveTrackingMap';
 import { apiClient } from '@/lib/apiClient';
 

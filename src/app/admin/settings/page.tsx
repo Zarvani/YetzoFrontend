@@ -1,45 +1,68 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Settings, Save, CheckCircle2, Shield, Clock, Video, DollarSign } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Settings, Save, CheckCircle2, AlertCircle } from 'lucide-react';
+import { apiClient } from '@/lib/apiClient';
 
 export default function AdminSettingsPage() {
   const [commissionRate, setCommissionRate] = useState('20');
-  const [convenienceFee, setConvenienceFee] = useState('29');
+  const [convenienceFee, setConvenienceFee] = useState('49');
   const [instantTimeoutMins, setInstantTimeoutMins] = useState('15');
   const [bodycamRetentionHours, setBodycamRetentionHours] = useState('48');
   const [gstRate, setGstRate] = useState('18');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
 
-  React.useEffect(() => {
-    try {
-      const stored = localStorage.getItem('yetzo_system_settings');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.commissionRate) setCommissionRate(parsed.commissionRate);
-        if (parsed.convenienceFee) setConvenienceFee(parsed.convenienceFee);
-        if (parsed.instantTimeoutMins) setInstantTimeoutMins(parsed.instantTimeoutMins);
-        if (parsed.bodycamRetentionHours) setBodycamRetentionHours(parsed.bodycamRetentionHours);
-        if (parsed.gstRate) setGstRate(parsed.gstRate);
+  useEffect(() => {
+    let active = true;
+    const loadSettings = async () => {
+      try {
+        const res = await apiClient<{ success?: boolean; data?: Record<string, string> }>('/admin-core/settings/');
+        if (!active) return;
+        const s = res?.data;
+        if (s) {
+          if (s.commission_rate) setCommissionRate(String(s.commission_rate));
+          if (s.convenience_fee) setConvenienceFee(String(s.convenience_fee));
+          if (s.instant_timeout_mins) setInstantTimeoutMins(String(s.instant_timeout_mins));
+          if (s.bodycam_retention_hours) setBodycamRetentionHours(String(s.bodycam_retention_hours));
+          if (s.gst_rate) setGstRate(String(s.gst_rate));
+        }
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : 'Unable to load backend system settings.');
+      } finally {
+        if (active) setLoading(false);
       }
-    } catch {}
+    };
+    loadSettings();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
+    setError('');
+    setSaved(false);
     try {
-      localStorage.setItem('yetzo_system_settings', JSON.stringify({
-        commissionRate,
-        convenienceFee,
-        instantTimeoutMins,
-        bodycamRetentionHours,
-        gstRate,
-        updatedAt: new Date().toISOString()
-      }));
+      await apiClient('/admin-core/settings/', {
+        method: 'PATCH',
+        body: {
+          commission_rate: commissionRate,
+          convenience_fee: convenienceFee,
+          instant_timeout_mins: instantTimeoutMins,
+          bodycam_retention_hours: bodycamRetentionHours,
+          gst_rate: gstRate,
+        },
+      });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch {
-      setSaved(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to persist system settings.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -51,19 +74,22 @@ export default function AdminSettingsPage() {
             <Settings className="w-6 h-6 text-[#2563EB]" />
             <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">System Settings & Global Parameters</h1>
           </div>
-          <p className="text-xs text-slate-500 mt-1">Configure marketplace take rates, dispatch SLA timeouts, and compliance retentions.</p>
+          <p className="text-xs text-slate-500 mt-1">Configure marketplace take rates, dispatch SLA timeouts, and compliance retentions in the backend database.</p>
         </div>
 
         {saved && (
-          <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> Saved locally (preview)
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1">
+            <CheckCircle2 className="w-3.5 h-3.5" /> Saved to DB
           </span>
         )}
       </div>
 
-      <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs font-medium">
-        Note: Global runtime parameters here are saved to this browser only and do not mutate live backend pricing or dispatch config yet.
-      </div>
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs font-medium flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
         <form onSubmit={handleSave} className="space-y-5 text-xs">
@@ -134,10 +160,11 @@ export default function AdminSettingsPage() {
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full py-3.5 bg-slate-900 hover:bg-black text-white font-bold rounded-xl shadow transition text-xs flex items-center justify-center gap-2"
+              disabled={loading || saving}
+              className="w-full py-3.5 bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold rounded-xl shadow transition text-xs flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4" />
-              <span>Save System Parameters</span>
+              <span>{saving ? 'Saving...' : 'Save System Parameters'}</span>
             </button>
           </div>
         </form>

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Landmark, Send, CheckCircle2, AlertCircle, ArrowUpRight, Loader2 } from 'lucide-react';
+import { ArrowLeft, Landmark, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function ProfessionalPayoutsPage() {

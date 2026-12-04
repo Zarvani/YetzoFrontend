@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, LifeBuoy, AlertTriangle, MessageSquare, PhoneCall, CheckCircle2, ChevronRight, Loader2, Send } from 'lucide-react';
+import { ArrowLeft, LifeBuoy, AlertTriangle, MessageSquare, CheckCircle2, Loader2, Send } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 function BookingSupportContent() {

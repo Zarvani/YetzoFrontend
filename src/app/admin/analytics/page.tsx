@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, DollarSign, Users, Award, RefreshCw, Calendar, Loader2 } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 
 export default function AdminAnalyticsPage() {

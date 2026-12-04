@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, AlertCircle, ArrowRight, Loader2, Zap, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, ArrowRight, Loader2, Zap } from 'lucide-react';
 
 function ProOtpContent() {
   const router = useRouter();
