@@ -18,7 +18,10 @@ export async function POST(request: Request) {
 
     const response = await fetch(`${DJANGO_API_URL}/v1/auth/otp/verify/`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-Proto': 'https',
+      },
       body: JSON.stringify(normalizedBody),
       signal: AbortSignal.timeout(15000),
     });

@@ -26,6 +26,8 @@ interface LocationStore {
   closeLocationModal: () => void;
 }
 
+let inFlightCitiesFetch: Promise<CityInfo[]> | null = null;
+
 export const useLocationStore = create<LocationStore>((set, get) => ({
   selectedCity: typeof window !== 'undefined' ? localStorage.getItem('yetzo_selected_city') || '' : '',
   selectedCityId: typeof window !== 'undefined' ? localStorage.getItem('yetzo_selected_city_id') || null : null,
@@ -35,14 +37,26 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
   isLocationModalOpen: false,
 
   fetchCities: async () => {
-    try {
-      const res = await apiClient<{ results?: CityInfo[]; data?: CityInfo[] } | CityInfo[]>('locations/cities/');
-      const list: CityInfo[] = Array.isArray(res) ? res : res?.results || res?.data || [];
-      set({ cities: list });
-      return list;
-    } catch {
-      return get().cities;
-    }
+    const existing = get().cities;
+    if (existing.length > 0) return existing;
+    if (inFlightCitiesFetch) return inFlightCitiesFetch;
+
+    inFlightCitiesFetch = (async () => {
+      try {
+        const res = await apiClient<{ results?: CityInfo[]; data?: CityInfo[] } | CityInfo[]>('locations/cities/');
+        const list: CityInfo[] = Array.isArray(res) ? res : res?.results || res?.data || [];
+        if (list.length > 0) {
+          set({ cities: list });
+        }
+        return list;
+      } catch {
+        return get().cities;
+      } finally {
+        inFlightCitiesFetch = null;
+      }
+    })();
+
+    return inFlightCitiesFetch;
   },
 
   setSelectedCity: (city: string, cityId?: string) => {

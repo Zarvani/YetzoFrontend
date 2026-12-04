@@ -16,7 +16,10 @@ async function refreshAccessToken(refreshToken: string): Promise<string | null> 
   try {
     const res = await fetch(`${DJANGO_API_URL}/v1/auth/refresh/`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-Proto': 'https',
+      },
       body: JSON.stringify({ refresh: refreshToken }),
       signal: AbortSignal.timeout(10000),
     });
@@ -31,7 +34,7 @@ async function refreshAccessToken(refreshToken: string): Promise<string | null> 
 async function handleProxy(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   try {
     const resolvedParams = await params;
-    const subPath = resolvedParams.path.join('/');
+    const subPath = resolvedParams.path.filter(Boolean).join('/');
     const searchParams = req.nextUrl.searchParams.toString();
     const queryString = searchParams ? `?${searchParams}` : '';
     const targetUrl = `${DJANGO_API_URL}/${subPath}/${queryString}`;
@@ -46,6 +49,9 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
         headers.set(key, value);
       }
     });
+    if (!headers.get('X-Forwarded-Proto')) {
+      headers.set('X-Forwarded-Proto', 'https');
+    }
 
     if (!headers.get('Authorization') && accessToken) {
       headers.set('Authorization', `Bearer ${accessToken}`);

@@ -35,10 +35,12 @@ export async function apiClient<T>(endpoint: string, options: RequestOptions = {
   const cleanEndpoint = endpoint.replace(/^\/?(api\/)?v1\//, '/');
   const normalizedPath = cleanEndpoint.startsWith('/') ? cleanEndpoint : `/${cleanEndpoint}`;
   const isBrowser = typeof window !== 'undefined';
-  const url = isBrowser ? `/api/proxy/v1${normalizedPath}` : `${SERVER_BASE_URL}${normalizedPath}`;
+  const proxyPath = normalizedPath === '/' ? '' : normalizedPath.replace(/\/+(?=\?|$)/, '');
+  const url = isBrowser ? `/api/proxy/v1${proxyPath}` : `${SERVER_BASE_URL}${normalizedPath}`;
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...(!isBrowser ? { 'X-Forwarded-Proto': 'https' } : {}),
     ...options.headers,
   };
 
