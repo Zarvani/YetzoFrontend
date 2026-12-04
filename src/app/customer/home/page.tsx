@@ -158,7 +158,7 @@ export default function CustomerHomePage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-black text-slate-900 truncate">{b.service?.name || 'Service'}</p>
-                    <p className="text-slate-500 text-xs font-medium">{b.booking_reference} · ₹{((b.total_amount || 0)/100).toLocaleString('en-IN')}</p>
+                    <p className="text-slate-500 text-xs font-medium">{b.booking_reference} · ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}</p>
                   </div>
                   <span className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${statusColor[b.status] || 'bg-slate-100 text-slate-600'}`}>{b.status?.replace(/_/g,' ')}</span>
                 </div>

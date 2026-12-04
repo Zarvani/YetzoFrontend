@@ -73,34 +73,32 @@ export default function ProfessionalRegisterPage() {
     try {
       setLoading(true);
       setError(null);
-      const formattedPhone = phone.startsWith('+91') ? phone : `+91${phone}`;
+      const digits = phone.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
 
-      const res = await fetch('/api/proxy/v1/auth/register/', {
+      const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          first_name: fullName.trim() || 'Partner',
-          last_name: '',
-          phone: formattedPhone,
-          password: 'PartnerDefaultSecurePass123!',
-          role: 'PROFESSIONAL',
-          city: city.trim(),
-          trade: trade,
-        }),
+        body: JSON.stringify({ phone_number: formattedPhone }),
       });
 
       const data = await res.json();
       if (res.ok && data.success) {
-        if (data.data?.access) {
-          localStorage.setItem('access_token', data.data.access);
-          localStorage.setItem('refresh_token', data.data.refresh);
-        }
-        router.push('/professional/pro/onboarding');
+        localStorage.setItem(
+          'yetzo_pending_pro_profile',
+          JSON.stringify({
+            first_name: fullName.trim() || 'Partner',
+            city: city.trim(),
+            trade,
+          })
+        );
+        router.push(`/professional/pro/otp?phone=${encodeURIComponent(formattedPhone)}&next=onboarding`);
       } else {
-        router.push('/professional/pro/onboarding');
+        setError(data.error || data.detail || 'Could not send OTP for partner registration.');
       }
-    } catch (err: any) {
-      router.push('/professional/pro/onboarding');
+    } catch {
+      setError('Network connection error. Please try again.');
     } finally {
       setLoading(false);
     }

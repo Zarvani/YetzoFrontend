@@ -8,13 +8,38 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', subject: 'General Enquiry' });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
-    await new Promise(r => setTimeout(r, 1200));
-    setSubmitted(true);
-    setSending(false);
+    setSubmitError(null);
+    try {
+      const res = await fetch('/api/proxy/v1/support/tickets/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          subject: `${form.subject} — ${form.name}`,
+          description: `From: ${form.name} (${form.email}, ${form.phone})\n\n${form.message}`,
+          category: 'GENERAL',
+        }),
+      });
+      if (res.status === 401) {
+        setSubmitError('Please sign in first to submit an inquiry ticket, or email support@yetzo.com directly.');
+        return;
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setSubmitError(err.detail || err.error || 'Could not submit inquiry. Please email support@yetzo.com.');
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setSubmitError('Network error while sending inquiry. Please email support@yetzo.com.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const contacts = [
@@ -88,6 +113,12 @@ export default function ContactPage() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 font-heading">Message</label>
                   <textarea rows={4} required value={form.message} onChange={e => setForm({...form, message: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-sm px-4 py-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 font-body" placeholder="How can our operations team help you?" />
                 </div>
+
+                {submitError && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-sm text-xs text-rose-700 font-medium">
+                    {submitError}
+                  </div>
+                )}
 
                 <button type="submit" disabled={sending} className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium py-3 rounded-sm text-xs font-heading uppercase tracking-wider transition">
                   {sending ? 'Sending Message...' : 'Send Message'}

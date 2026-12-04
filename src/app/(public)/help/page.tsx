@@ -9,6 +9,7 @@ import {
 export default function HelpPage() {
   const router = useRouter();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const categories = [
     { icon: <ClipboardList className="w-6 h-6 text-[#2563EB]" />, label: 'Bookings & Dispatch', path: '/how-it-works' },
@@ -27,6 +28,13 @@ export default function HelpPage() {
     { q: 'What if I am unhappy with the service?', a: 'We offer a 30-day rework guarantee. Simply reach out via 24/7 Helpline or in-app support, and we will dispatch a specialist to redo the chore completely free of charge.' },
   ];
 
+  const filteredFaqs = faqs.filter(
+    (faq) =>
+      !searchQuery.trim() ||
+      faq.q.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      faq.a.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-slate-50 font-body">
       {/* Hero Search */}
@@ -35,7 +43,13 @@ export default function HelpPage() {
         <p className="text-slate-400 text-sm max-w-lg mx-auto mb-6">Search support articles, service guarantees, and platform protocols.</p>
         <div className="max-w-lg mx-auto relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-          <input type="text" placeholder="Search by topic (e.g. cancellation, damage claim)..." className="w-full pl-12 pr-4 py-3.5 rounded-sm text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by topic (e.g. cancellation, damage claim)..."
+            className="w-full pl-12 pr-4 py-3.5 rounded-sm text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          />
         </div>
       </section>
 
@@ -57,7 +71,12 @@ export default function HelpPage() {
         <div>
           <h2 className="text-xl font-[300] font-heading text-slate-900 mb-6">Frequently Asked Questions</h2>
           <div className="space-y-3">
-            {faqs.map((faq, i) => (
+            {filteredFaqs.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-sm p-6 text-center text-xs text-slate-500">
+                No matching help articles found for &quot;{searchQuery}&quot;.
+              </div>
+            ) : (
+              filteredFaqs.map((faq, i) => (
               <div key={i} className="bg-white border border-slate-200 rounded-sm overflow-hidden">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
@@ -72,7 +91,8 @@ export default function HelpPage() {
                   </div>
                 )}
               </div>
-            ))}
+            ))
+            )}
           </div>
         </div>
 

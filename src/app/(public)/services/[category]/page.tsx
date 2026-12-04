@@ -40,7 +40,7 @@ function ServicesInCategoryContent() {
               <p className="text-sm text-slate-500 font-medium mb-2 line-clamp-2">{srv.short_description || srv.description || ''}</p>
               <div className="flex items-center justify-between">
                 <span className="font-black text-slate-900">
-                  ₹{srv.starting_price || srv.base_price || (srv.pricing_rules?.[0]?.base_price ? (srv.pricing_rules[0].base_price > 1000 ? Math.round(srv.pricing_rules[0].base_price / 100) : srv.pricing_rules[0].base_price) : 299)}
+                  ₹{srv.starting_price || srv.base_price || srv.pricing_rules?.[0]?.base_price || 299}
                 </span>
                 <button className="bg-blue-600 text-white font-bold px-4 py-1.5 rounded-xl text-sm">Book Now</button>
               </div>

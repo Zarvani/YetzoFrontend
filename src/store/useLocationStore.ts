@@ -36,8 +36,8 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
 
   fetchCities: async () => {
     try {
-      const res: any = await apiClient('locations/cities/');
-      const list: CityInfo[] = res?.results || (Array.isArray(res) ? res : []);
+      const res = await apiClient<{ results?: CityInfo[]; data?: CityInfo[] } | CityInfo[]>('locations/cities/');
+      const list: CityInfo[] = Array.isArray(res) ? res : res?.results || res?.data || [];
       set({ cities: list });
       return list;
     } catch {

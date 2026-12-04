@@ -36,11 +36,16 @@ function ProOtpContent() {
       setLoading(true);
       setError(null);
 
-      const res = await fetch('/api/proxy/v1/auth/otp/verify/', {
+      const digits = phone.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
+
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
-          phone_number: phone,
+          phone_number: formattedPhone,
           otp,
         }),
       });
@@ -48,16 +53,15 @@ function ProOtpContent() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        if (data.data?.access) {
-          localStorage.setItem('access_token', data.data.access);
-          localStorage.setItem('refresh_token', data.data.refresh);
-        }
-        router.push('/professional/pro/jobs');
+        const nextDest = searchParams?.get('next') === 'onboarding'
+          ? '/professional/pro/onboarding'
+          : '/professional/pro/jobs';
+        router.push(nextDest);
       } else {
-        router.push('/professional/pro/jobs');
+        setError(data.error || data.detail || 'Invalid OTP code. Please try again.');
       }
     } catch {
-      router.push('/professional/pro/jobs');
+      setError('Verification failed. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -68,18 +72,24 @@ function ProOtpContent() {
     try {
       setResending(true);
       setError(null);
-      await fetch('/api/proxy/v1/auth/otp/send/', {
+      const digits = phone.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
+      const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone_number: phone, role: 'PROFESSIONAL' }),
+        body: JSON.stringify({ phone_number: formattedPhone }),
       });
-      setResendSuccess('New verification code dispatched via encrypted SMS channel.');
-      setResendCooldown(60);
-      setTimeout(() => setResendSuccess(null), 4000);
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setResendSuccess('New verification code dispatched via SMS.');
+        setResendCooldown(60);
+        setTimeout(() => setResendSuccess(null), 4000);
+      } else {
+        setError(data.error || data.detail || 'Failed to resend OTP.');
+      }
     } catch {
-      setResendSuccess('Code resent successfully.');
-      setResendCooldown(60);
-      setTimeout(() => setResendSuccess(null), 3000);
+      setError('Network error while resending OTP.');
     } finally {
       setResending(false);
     }

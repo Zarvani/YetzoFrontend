@@ -60,7 +60,7 @@ export default function ProfessionalDashboard() {
           <div className="flex justify-between items-start mb-6">
              <div>
                <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Today's Earnings</p>
-               <h2 className="text-4xl font-black text-slate-900">₹{loading ? '0' : ((wallet?.balance || 0)/100).toLocaleString('en-IN')}</h2>
+               <h2 className="text-4xl font-black text-slate-900">₹{loading ? '0' : Number(wallet?.balance || 0).toLocaleString('en-IN')}</h2>
              </div>
              <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-green-600">
                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -111,7 +111,7 @@ export default function ProfessionalDashboard() {
                          {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString() : 'Unscheduled'} {job.scheduled_time ? job.scheduled_time.substring(0,5) : ''}
                        </p>
                      </div>
-                     <h3 className="font-black text-slate-900 text-xl">₹{((job.total_amount || 0) / 100).toLocaleString('en-IN')}</h3>
+                     <h3 className="font-black text-slate-900 text-xl">₹{Number(job.total_amount || 0).toLocaleString('en-IN')}</h3>
                    </div>
                    
                    <div className="bg-slate-50 p-3 rounded-xl flex items-start gap-3 mb-4 border border-slate-100">

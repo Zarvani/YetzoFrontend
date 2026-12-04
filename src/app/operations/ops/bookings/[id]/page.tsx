@@ -45,9 +45,9 @@ function OpsBookingDetailContent() {
     try {
       setActionLoading(true);
       setError(null);
-      await apiClient(`bookings/${bookingId}/assign_pro/`, {
-        method: 'POST',
-        body: { professional_id: selectedProId },
+      await apiClient(`bookings/${bookingId}/status/`, {
+        method: 'PATCH',
+        body: { professional_id: selectedProId, new_status: 'ASSIGNED' },
       });
       setStatusMessage('Professional assigned successfully.');
       fetchDetails();
@@ -63,9 +63,9 @@ function OpsBookingDetailContent() {
     try {
       setActionLoading(true);
       setError(null);
-      await apiClient(`bookings/${bookingId}/`, {
+      await apiClient(`bookings/${bookingId}/status/`, {
         method: 'PATCH',
-        body: { status: newStatus },
+        body: { new_status: newStatus },
       });
       setStatusMessage(`Status updated to ${newStatus}.`);
       fetchDetails();

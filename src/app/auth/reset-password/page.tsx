@@ -36,41 +36,32 @@ function ResetPasswordContent() {
       setLoading(true);
       setError(null);
 
-      // Verify OTP
-      const verifyRes = await fetch('/api/proxy/v1/auth/otp/verify/', {
+      const digits = phoneParam.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
+
+      const resetRes = await fetch('/api/proxy/v1/auth/password/reset/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phone_number: phoneParam,
+          phone_number: formattedPhone,
           otp,
+          new_password: newPassword,
         }),
       });
 
-      const verifyData = await verifyRes.json();
+      const resetData = await resetRes.json();
 
-      if (!verifyRes.ok || !verifyData.success) {
-        setError(verifyData.error || 'Invalid verification code. Please try again.');
+      if (!resetRes.ok || !resetData.success) {
+        setError(resetData.error || resetData.detail || 'Invalid verification code or password requirement failed.');
         return;
-      }
-
-      // If OTP verified, update password
-      const accessToken = verifyData.data?.access;
-      if (accessToken) {
-        await fetch('/api/proxy/v1/auth/me/', {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({ password: newPassword }),
-        });
       }
 
       setSuccess(true);
       setTimeout(() => {
         router.push('/auth/login');
       }, 2500);
-    } catch (err: any) {
+    } catch {
       setError('Network error during password reset. Please try again.');
     } finally {
       setLoading(false);

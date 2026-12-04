@@ -110,7 +110,15 @@ export interface Booking {
   total_amount: number;
   items?: BookingItem[];
   answers?: BookingAnswer[];
-  assigned_professional?: any;
+  assigned_professional?: {
+    id?: string;
+    user?: {
+      first_name?: string;
+      last_name?: string;
+      phone?: string;
+    };
+    rating?: number;
+  } | null;
   created_at: string;
   updated_at?: string;
 }
@@ -122,6 +130,8 @@ export interface CreateBookingPayload {
   scheduled_time?: string;
   is_instant: boolean;
   is_verified_session?: boolean;
+  addons?: string[];
+  coupon_code?: string;
   items?: BookingItem[];
   answers?: BookingAnswer[];
 }

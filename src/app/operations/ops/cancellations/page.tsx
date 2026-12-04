@@ -35,14 +35,25 @@ export default function OpsCancellationsPage() {
   const handleApproveWaiver = async (bookingId: string) => {
     try {
       setProcessingId(bookingId);
-      // Process full fee waiver and wallet refund
-      await apiClient(`payments/refunds/`, {
+      const res: any = await apiClient('payments/refunds/');
+      const refunds = Array.isArray(res) ? res : res?.results || res?.data || [];
+      const matchingRefund = refunds.find(
+        (r: any) => String(r.booking || r.payment?.booking) === String(bookingId) && r.status === 'PENDING'
+      );
+      if (!matchingRefund) {
+        alert('No pending refund record found for this cancelled booking.');
+        return;
+      }
+      await apiClient(`payments/refunds/${matchingRefund.id}/process/`, {
         method: 'POST',
-        body: { booking_id: bookingId, reason: 'Operations Cancellation Fee Waiver' },
-      }).catch(() => null);
-
-      setActionSuccess(`Cancellation fee waived and refunded for booking #${bookingId.slice(0, 8)}`);
+        body: { status: 'PROCESSED', reason: 'Operations Cancellation Fee Waiver' },
+      });
+      setActionSuccess(`Refund processed for booking #${bookingId.slice(0, 8)}`);
       setTimeout(() => setActionSuccess(null), 3000);
+      fetchCancellations();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to process refund waiver.';
+      alert(msg);
     } finally {
       setProcessingId(null);
     }

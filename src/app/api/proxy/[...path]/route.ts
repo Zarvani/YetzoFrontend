@@ -3,7 +3,30 @@ import { cookies } from 'next/headers';
 import fs from 'fs';
 import path from 'path';
 
-const DJANGO_API_URL = 'https://sak.yetzo.com/api';
+const BACKEND_HOST = (
+  process.env.BACKEND_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api(\/v1)?\/?$/, '') ||
+  'https://sak.yetzo.com'
+).replace(/\/$/, '');
+const DJANGO_API_URL = `${BACKEND_HOST}/api`;
+
+const SAFE_RESPONSE_HEADERS = ['content-type', 'cache-control', 'x-yetzo-cache'];
+
+async function refreshAccessToken(refreshToken: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${DJANGO_API_URL}/v1/auth/refresh/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh: refreshToken }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.access || null;
+  } catch {
+    return null;
+  }
+}
 
 async function handleProxy(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   try {
@@ -14,41 +37,65 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
     const targetUrl = `${DJANGO_API_URL}/${subPath}/${queryString}`;
 
     const cookieStore = await cookies();
-    const token = cookieStore.get('yetzo_access_token')?.value;
+    const accessToken = cookieStore.get('yetzo_access_token')?.value;
+    const refreshToken = cookieStore.get('yetzo_refresh_token')?.value;
 
     const headers = new Headers();
-    // Copy all safe headers
     req.headers.forEach((value, key) => {
       if (!['host', 'connection', 'cookie', 'content-length'].includes(key.toLowerCase())) {
         headers.set(key, value);
       }
     });
 
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
+    if (!headers.get('Authorization') && accessToken) {
+      headers.set('Authorization', `Bearer ${accessToken}`);
     }
 
-    const options: RequestInit = {
-      method: req.method,
-      headers,
-      redirect: 'manual',
-    };
-
+    let rawBody: string | undefined;
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      const body = await req.text();
-      if (body) options.body = body;
+      const bodyText = await req.text();
+      if (bodyText) rawBody = bodyText;
     }
+
+    const doFetch = async (authHeaders: Headers) => {
+      const options: RequestInit = {
+        method: req.method,
+        headers: authHeaders,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(15000),
+      };
+      if (rawBody !== undefined) options.body = rawBody;
+      return fetch(targetUrl, options);
+    };
 
     let response: Response;
     try {
-      response = await fetch(targetUrl, options);
-    } catch (fetchErr) {
-      console.warn(`Upstream API unreachable for ${subPath}, checking fallback cache...`);
-      response = new Response(null, { status: 503 });
+      response = await doFetch(headers);
+    } catch {
+      response = new Response(JSON.stringify({ error: 'Upstream service unavailable' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
-    // Resilient Fallback: If remote Django server throttles (429) or is unavailable (502/503/504)
-    // for public catalog endpoints, serve the high-speed local verified catalog cache
+    // Attempt one silent JWT refresh on 401 when refresh cookie is available
+    let newAccessToken: string | null = null;
+    if (response.status === 401 && refreshToken) {
+      newAccessToken = await refreshAccessToken(refreshToken);
+      if (newAccessToken) {
+        const retryHeaders = new Headers(headers);
+        retryHeaders.set('Authorization', `Bearer ${newAccessToken}`);
+        try {
+          response = await doFetch(retryHeaders);
+        } catch {
+          response = new Response(JSON.stringify({ error: 'Upstream service unavailable' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      }
+    }
+
     if ((response.status === 429 || response.status >= 500) && req.method === 'GET' && subPath.includes('services')) {
       try {
         const cachePath = path.join(process.cwd(), 'public', 'services_catalog.json');
@@ -62,21 +109,37 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
             },
           });
         }
-      } catch (cacheErr) {
-        console.error('Failed to read services cache:', cacheErr);
+      } catch {
+        // Ignore fallback read failure
       }
     }
 
-    const responseHeaders = new Headers(response.headers);
-    responseHeaders.delete('content-encoding');
+    const responseHeaders = new Headers();
+    SAFE_RESPONSE_HEADERS.forEach((h) => {
+      const val = response.headers.get(h);
+      if (val) responseHeaders.set(h, val);
+    });
 
-    return new NextResponse(response.body, {
+    const nextRes = new NextResponse(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers: responseHeaders,
     });
-  } catch (error) {
-    console.error('Proxy Error:', error);
+
+    if (newAccessToken) {
+      nextRes.cookies.set({
+        name: 'yetzo_access_token',
+        value: newAccessToken,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      });
+    }
+
+    return nextRes;
+  } catch {
     return NextResponse.json({ error: 'Proxy failed' }, { status: 500 });
   }
 }

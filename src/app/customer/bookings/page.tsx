@@ -135,7 +135,7 @@ export default function BookingsPage() {
           filteredBookings.map((b: any) => {
             const badge = statusBadgeStyle[b.status] || { bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200' };
             const isActive = ['CONFIRMED', 'SEARCHING', 'ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'OTP_VERIFIED', 'IN_PROGRESS'].includes(b.status);
-            const price = b.total_amount ? (b.total_amount > 10000 ? b.total_amount / 100 : b.total_amount) : 349;
+            const price = b.total_amount ? Number(b.total_amount) : 0;
 
             return (
               <div

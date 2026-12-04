@@ -37,7 +37,7 @@ function BookingAddonsPageContent() {
         if (srv.addons && Array.isArray(srv.addons)) {
           srv.addons.forEach((ad: any) => {
             const pricing = pricingList.find((p: any) => p.addon === ad.id);
-            const price = pricing ? (pricing.price > 10000 ? pricing.price / 100 : pricing.price) : 299;
+            const price = pricing ? Number(pricing.price) : 299;
             allAddons.push({
               id: ad.id,
               name: ad.name,

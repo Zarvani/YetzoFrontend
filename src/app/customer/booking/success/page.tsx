@@ -65,8 +65,8 @@ function BookingSuccessPageContent() {
     return () => clearInterval(timer);
   }, [callActive]);
 
-  const displayRef = booking?.booking_reference || queryRef || (bookingId ? `YZ-${bookingId.slice(0, 8).toUpperCase()}` : 'YZ-YETZO-9842');
-  const displayOtp = booking?.start_otp || queryStartOtp || '4829';
+  const displayRef = booking?.booking_reference || queryRef || (bookingId ? `YZ-${bookingId.slice(0, 8).toUpperCase()}` : 'Pending');
+  const displayOtp = booking?.start_otp || queryStartOtp || '----';
 
   const copyOtp = () => {
     if (displayOtp && displayOtp !== '----') {
@@ -277,10 +277,12 @@ function BookingSuccessPageContent() {
                 <PhoneCall className="w-7 h-7" />
               </div>
               <h4 className="text-base font-[300] font-heading text-white">
-                Verified Yetzo Pro
+                {booking?.assigned_professional?.user?.first_name || 'Partner Contact Relay'}
               </h4>
               <p className="text-xs text-slate-400 font-mono">
-                Encrypted Relay: +91 80 4719 3820
+                {booking?.assigned_professional?.user?.phone
+                  ? `Direct Relay: ${booking.assigned_professional.user.phone}`
+                  : 'Assigned pro phone will appear once dispatched'}
               </p>
               <p className="text-[11px] text-sky-400 font-mono font-bold tracking-wider">
                 {callActive ? `Active Call: ${formatCallTime(callDuration)}` : 'Connecting...'}

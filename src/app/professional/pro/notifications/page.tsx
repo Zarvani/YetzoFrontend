@@ -25,29 +25,8 @@ export default function ProfessionalNotificationsPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('notifications/me/').catch(() => []);
-      const list = Array.isArray(res) ? res : res?.results || [];
-      if (list.length > 0) {
-        setNotifications(list);
-      } else {
-        setNotifications([
-          {
-            id: 'n1',
-            title: '15-Min Instant Dispatch Accepted',
-            message: 'You have been dispatched to AC Master Service in Sector 120 Noida. Customer ETA: 12 mins.',
-            created_at: new Date().toISOString(),
-            is_read: false,
-            notification_type: 'DISPATCH',
-          },
-          {
-            id: 'n2',
-            title: 'Wallet Payout Settled',
-            message: '₹2,400 has been transferred to your linked UPI ID (9876543210@ybl).',
-            created_at: new Date(Date.now() - 3600000 * 24).toISOString(),
-            is_read: true,
-            notification_type: 'PAYMENT',
-          },
-        ]);
-      }
+      const list = Array.isArray(res) ? res : res?.results || res?.data || [];
+      setNotifications(list);
     } catch (e) {
       console.warn('Notifications fetch error:', e);
     } finally {
@@ -63,7 +42,7 @@ export default function ProfessionalNotificationsPage() {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
     );
-    await apiClient(`notifications/${id}/read/`, { method: 'POST' }).catch(() => null);
+    await apiClient(`notifications/${id}/read/`, { method: 'PATCH' }).catch(() => null);
   };
 
   return (

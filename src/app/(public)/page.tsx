@@ -45,8 +45,8 @@ export default function Homepage() {
       apiClient('services/categories/').catch(() => ({ results: [] })),
     ])
       .then(([srvRes, catRes]: [any, any]) => {
-        const sList = srvRes?.results || (Array.isArray(srvRes) ? srvRes : []);
-        const cList = catRes?.results || (Array.isArray(catRes) ? catRes : []);
+        const sList = srvRes?.results || srvRes?.data || (Array.isArray(srvRes) ? srvRes : []);
+        const cList = catRes?.results || catRes?.data || (Array.isArray(catRes) ? catRes : []);
         setLiveServices(sList);
         setLiveCategories(cList);
         if (sList.length > 0) {
@@ -71,8 +71,8 @@ export default function Homepage() {
   const stackedItems = stackableServices.filter((s: any) => selectedChores.includes(s.id));
   const demoDuration = stackedItems.reduce((acc: number, c: any) => acc + (c.estimated_duration_minutes || 30), 0);
   const demoSubtotal = stackedItems.reduce((acc: number, c: any) => acc + (c.starting_price || c.pricing_rules?.[0]?.base_price || 199), 0);
-  const demoDiscount = stackedItems.length >= 2 ? Math.round(demoSubtotal * 0.15) : 0;
-  const demoTotal = demoSubtotal - demoDiscount + 29;
+  const demoDiscount = stackedItems.length >= 2 ? Math.round(demoSubtotal * 0.1) : 0;
+  const demoTotal = demoSubtotal - demoDiscount + 49;
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-body text-slate-900">

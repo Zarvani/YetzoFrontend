@@ -20,21 +20,24 @@ export default function LoginPage() {
     setError('');
     
     try {
-      const res = await fetch('/api/proxy/v1/auth/login/', {
+      const digits = phone.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
+
+      const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone_number: formattedPhone }),
       });
       
       const data = await res.json();
       
       if (res.ok && data.success) {
-        // Redirect to OTP screen
-        router.push(`/auth/verify-otp?phone=${encodeURIComponent(phone)}`);
+        router.push(`/auth/verify-otp?phone=${encodeURIComponent(formattedPhone)}`);
       } else {
-        setError(data.error || 'Failed to send OTP. Please try again.');
+        setError(data.error || data.detail || 'Failed to send OTP. Please try again.');
       }
-    } catch (err: any) {
+    } catch {
       setError('A network error occurred. Please try again.');
     } finally {
       setLoading(false);

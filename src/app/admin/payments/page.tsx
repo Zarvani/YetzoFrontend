@@ -21,25 +21,19 @@ export default function AdminPaymentsPage() {
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const res: any = await apiClient('payments/').catch(() => []);
-      const list = Array.isArray(res) ? res : res?.results || [];
-      if (list.length > 0) {
-        setPayments(list);
-      } else {
-        const bRes: any = await apiClient('bookings/').catch(() => []);
-        const bList = Array.isArray(bRes) ? bRes : bRes?.results || [];
-        setPayments(
-          bList.map((b: any, idx: number) => ({
-            id: `pay_${idx + 1}`,
-            booking: { id: b.id, booking_number: b.booking_number || b.id.slice(0, 8) },
-            amount: b.total_amount,
-            payment_method: 'RAZORPAY_UPI',
-            status: b.status === 'COMPLETED' ? 'RELEASED' : 'ESCROW_LOCKED',
-            created_at: b.created_at,
-            gateway_payment_id: `pay_rzp_${b.id.slice(0, 6)}`,
-          }))
-        );
-      }
+      const bRes: any = await apiClient('bookings/').catch(() => []);
+      const bList = Array.isArray(bRes) ? bRes : bRes?.results || bRes?.data || [];
+      setPayments(
+        bList.map((b: any, idx: number) => ({
+          id: b.id || `pay_${idx + 1}`,
+          booking: { id: b.id, booking_number: b.booking_reference || b.booking_number || String(b.id).slice(0, 8) },
+          amount: Number(b.total_amount || 0),
+          payment_method: b.payment_method || 'RAZORPAY',
+          status: b.status === 'COMPLETED' ? 'RELEASED' : b.status === 'REFUNDED' ? 'REFUNDED' : 'ESCROW_LOCKED',
+          created_at: b.created_at,
+          gateway_payment_id: b.booking_reference || String(b.id).slice(0, 8),
+        }))
+      );
     } finally {
       setLoading(false);
     }

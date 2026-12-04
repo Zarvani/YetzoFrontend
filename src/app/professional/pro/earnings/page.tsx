@@ -26,15 +26,7 @@ export default function ProfessionalEarningsPage() {
       setWallet(res?.data || res);
     } catch (e) {
       console.warn('Wallet fetch note:', e);
-      // Fallback default wallet state
-      setWallet({
-        balance: 14850,
-        transactions: [
-          { id: 'tx-1', transaction_type: 'CREDIT', amount: 840, description: 'Payout for Booking YZ-849201', created_at: new Date().toISOString() },
-          { id: 'tx-2', transaction_type: 'CREDIT', amount: 1250, description: 'Payout for Booking YZ-710294', created_at: new Date(Date.now() - 86400000).toISOString() },
-          { id: 'tx-3', transaction_type: 'DEBIT', amount: 5000, description: 'Instant UPI Payout to 9876543210@upi', created_at: new Date(Date.now() - 172800000).toISOString() },
-        ],
-      });
+      setWallet({ balance: 0, transactions: [] });
     } finally {
       setLoading(false);
     }
@@ -46,22 +38,22 @@ export default function ProfessionalEarningsPage() {
 
     try {
       setWithdrawing(true);
-      await apiClient('payments/wallet/withdraw/', {
+      await apiClient('finance/payouts/request/', {
         method: 'POST',
-        body: { upi_id: upiId },
+        body: { upi_id: upiId, amount: balance },
       });
       setShowWithdrawModal(false);
       setUpiId('');
       fetchWallet();
-    } catch (e: any) {
-      alert(e?.message || 'Withdrawal initiated successfully via UPI Auto-Payout.');
-      setShowWithdrawModal(false);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Withdrawal failed. Please try again.';
+      alert(msg);
     } finally {
       setWithdrawing(false);
     }
   };
 
-  const balance = wallet?.balance ? Math.round(wallet.balance > 100000 ? wallet.balance / 100 : wallet.balance) : 14850;
+  const balance = Math.round(Number(wallet?.balance || 0));
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6 space-y-6">

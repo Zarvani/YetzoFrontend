@@ -25,17 +25,7 @@ export default function AdminRolesPage() {
       setLoading(true);
       const res: any = await apiClient('users/roles/').catch(() => []);
       const list = Array.isArray(res) ? res : res?.results || res?.data || [];
-      if (list.length > 0) {
-        setRoles(list);
-      } else {
-        // Fallback default system roles
-        setRoles([
-          { id: 'r1', name: 'SUPER_ADMIN', description: 'Root access across database, treasury, and system configuration.', user_count: 2 },
-          { id: 'r2', name: 'OPERATIONS_DISPATCHER', description: 'Controls live radar, manual partner assignment override, and SLA monitoring.', user_count: 8 },
-          { id: 'r3', name: 'COMPLIANCE_OFFICER', description: 'Reviews partner KYC, background check certificates, and DPDP bodycam policies.', user_count: 4 },
-          { id: 'r4', name: 'CUSTOMER_SUPPORT', description: 'Handles in-app chats, support tickets, and warranty rework claims.', user_count: 12 },
-        ]);
-      }
+      setRoles(list);
     } finally {
       setLoading(false);
     }

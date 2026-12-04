@@ -14,7 +14,7 @@ export default function BlogPage() {
   useEffect(() => {
     const fetchRealData = async () => {
       try {
-        const payload = await apiClient('/system/ping/');
+        const payload = await apiClient('cms/blogs/');
         setData(payload);
       } catch (err: any) {
         setError(err.message || "Failed to connect to backend via apiClient");
@@ -46,7 +46,7 @@ export default function BlogPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Blog</h2>
-                <p className="text-slate-500 mt-1">Live Endpoint via proxy: <code className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded">/v1/system/ping/</code></p>
+                <p className="text-slate-500 mt-1">Live Endpoint via proxy: <code className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded">/v1/cms/blogs/</code></p>
               </div>
             </div>
 

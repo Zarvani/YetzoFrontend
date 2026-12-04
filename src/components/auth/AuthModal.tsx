@@ -12,37 +12,44 @@ export function AuthModal() {
 
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [resendTimer, setResendTimer] = useState(30);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Reset state on open/close
-  useEffect(() => {
-    if (isOpen) {
-      setStep('phone');
-      setPhone('');
-      setOtp(['', '', '', '']);
-      setError('');
-      setLoading(false);
-      setResendTimer(30);
-    }
-  }, [isOpen]);
+  // Reset state when modal closes
+  const handleClose = () => {
+    setStep('phone');
+    setPhone('');
+    setOtp(['', '', '', '', '', '']);
+    setError('');
+    setLoading(false);
+    setResendTimer(30);
+    closeAuthModal();
+  };
 
   // Resend countdown timer
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (step === 'otp' && resendTimer > 0) {
       interval = setInterval(() => {
         setResendTimer((prev) => (prev > 0 ? prev - 1 : 0));
       }, 1000);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [step, resendTimer]);
 
   if (!isOpen) return null;
+
+  const formatPhone = (raw: string) => {
+    const digits = raw.replace(/\D/g, '');
+    const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+    return `+91${clean10}`;
+  };
 
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -56,10 +63,10 @@ export function AuthModal() {
     setError('');
 
     try {
-      const res = await fetch('/api/proxy/v1/auth/login/', {
+      const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: cleanPhone }),
+        body: JSON.stringify({ phone_number: formatPhone(phone) }),
       });
 
       const data = await res.json();
@@ -68,10 +75,9 @@ export function AuthModal() {
         setResendTimer(30);
         setTimeout(() => inputRefs.current[0]?.focus(), 100);
       } else {
-        // Even if proxy returns message or custom error, handle gracefully
         setError(data.error || data.detail || 'Could not send verification code. Please check your number.');
       }
-    } catch (err: any) {
+    } catch {
       setError('Network connection error. Please try again.');
     } finally {
       setLoading(false);
@@ -86,7 +92,7 @@ export function AuthModal() {
     newOtp[index] = value;
     setOtp(newOtp);
 
-    if (value !== '' && index < 3) {
+    if (value !== '' && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -100,8 +106,8 @@ export function AuthModal() {
   const handleVerifyOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const otpValue = otp.join('');
-    if (otpValue.length < 4) {
-      setError('Please enter the 4-digit code sent to your phone');
+    if (otpValue.length < 6) {
+      setError('Please enter the 6-digit code sent to your phone');
       return;
     }
 
@@ -109,25 +115,22 @@ export function AuthModal() {
     setError('');
 
     try {
-      const res = await fetch('/api/proxy/v1/auth/verify_otp/', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: phone.replace(/\D/g, ''), otp: otpValue }),
+        credentials: 'include',
+        body: JSON.stringify({ phone_number: formatPhone(phone), otp: otpValue }),
       });
 
       const data = await res.json();
       if (res.ok && data.success) {
-        const tokens = data.data?.tokens;
-        if (tokens) {
-          localStorage.setItem('access_token', tokens.access);
-          localStorage.setItem('refresh_token', tokens.refresh);
+        if (data.user) {
+          window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: true, user: data.user } }));
+        } else {
+          window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: true } }));
         }
 
-        // Notify app that user logged in
-        window.dispatchEvent(new Event('storage'));
-        window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: true } }));
-
-        closeAuthModal();
+        handleClose();
 
         if (onSuccess) {
           onSuccess();
@@ -137,9 +140,9 @@ export function AuthModal() {
           router.refresh();
         }
       } else {
-        setError(data.error || 'Incorrect OTP code. Please try again.');
+        setError(data.error || data.detail || 'Incorrect OTP code. Please try again.');
       }
-    } catch (err: any) {
+    } catch {
       setError('Verification failed. Please try again.');
     } finally {
       setLoading(false);
@@ -213,7 +216,7 @@ export function AuthModal() {
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-2">
-                  We'll send a 4-digit verification code to confirm your number.
+                  We&apos;ll send a 6-digit verification code to confirm your number.
                 </p>
               </div>
 
@@ -241,7 +244,7 @@ export function AuthModal() {
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div className="text-center space-y-1">
                 <p className="text-xs text-slate-600">
-                  Enter 4-digit code sent to <strong className="text-slate-900 font-mono">+91 {phone}</strong>
+                  Enter 6-digit code sent to <strong className="text-slate-900 font-mono">+91 {phone}</strong>
                 </p>
                 <button
                   type="button"
@@ -252,8 +255,8 @@ export function AuthModal() {
                 </button>
               </div>
 
-              {/* 4-digit OTP Inputs */}
-              <div className="flex justify-center gap-3 py-2">
+              {/* 6-digit OTP Inputs */}
+              <div className="flex justify-center gap-2 sm:gap-3 py-2">
                 {otp.map((digit, idx) => (
                   <input
                     key={idx}
@@ -263,14 +266,14 @@ export function AuthModal() {
                     value={digit}
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
-                    className="w-12 h-14 text-center text-xl font-bold font-mono border border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-sm bg-slate-50 focus:bg-white outline-none transition"
+                    className="w-10 sm:w-12 h-14 text-center text-xl font-bold font-mono border border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-sm bg-slate-50 focus:bg-white outline-none transition"
                   />
                 ))}
               </div>
 
               <button
                 type="submit"
-                disabled={loading || otp.join('').length < 4}
+                disabled={loading || otp.join('').length < 6}
                 className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium font-heading uppercase tracking-wider text-xs rounded-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {loading ? (
@@ -284,7 +287,7 @@ export function AuthModal() {
               </button>
 
               <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                <span>Didn't receive code?</span>
+                <span>Didn&apos;t receive code?</span>
                 {resendTimer > 0 ? (
                   <span className="font-mono text-slate-400 text-[11px]">Resend in {resendTimer}s</span>
                 ) : (

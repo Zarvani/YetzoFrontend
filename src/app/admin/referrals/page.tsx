@@ -1,15 +1,23 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Gift, Users, DollarSign, CheckCircle2, TrendingUp } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Gift } from 'lucide-react';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function AdminReferralsPage() {
-  const [stats] = useState({
-    totalInvites: 1842,
-    convertedBookings: 649,
-    rewardDisbursed: 97350,
-    conversionRate: '35.2%',
-  });
+  const [userCount, setUserCount] = useState(0);
+  const [completedCount, setCompletedCount] = useState(0);
+
+  useEffect(() => {
+    Promise.all([
+      apiClient('users/admin/list/').catch(() => []),
+      apiClient('bookings/').catch(() => []),
+    ]).then(([uRes, bRes]) => {
+      setUserCount(extractList(uRes).length);
+      const bookings = extractList<{ status?: string }>(bRes);
+      setCompletedCount(bookings.filter((b) => b.status === 'COMPLETED').length);
+    });
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -21,22 +29,18 @@ export default function AdminReferralsPage() {
         <p className="text-xs text-slate-500 mt-1">Configure customer invite rewards, referral wallet credits, and fraud prevention rules.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+        Dedicated referral attribution telemetry is not yet exposed by the backend; live account & completed order counts are shown below alongside configured incentive rules.
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Invites Sent</span>
-          <div className="text-2xl font-black text-slate-900">{stats.totalInvites.toLocaleString()}</div>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Registered Platform Accounts</span>
+          <div className="text-2xl font-black text-slate-900">{userCount.toLocaleString('en-IN')}</div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Converted Orders</span>
-          <div className="text-2xl font-black text-[#2563EB]">{stats.convertedBookings}</div>
-        </div>
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Conversion Rate</span>
-          <div className="text-2xl font-black text-blue-600">{stats.conversionRate}</div>
-        </div>
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Wallet Bonuses Disbursed</span>
-          <div className="text-2xl font-black text-purple-600">₹{stats.rewardDisbursed.toLocaleString()}</div>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Completed Orders</span>
+          <div className="text-2xl font-black text-[#2563EB]">{completedCount.toLocaleString('en-IN')}</div>
         </div>
       </div>
 
@@ -45,7 +49,7 @@ export default function AdminReferralsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-1">
             <span className="font-bold text-blue-900 block">Inviter Bonus (Referrer)</span>
-            <p className="text-blue-800">₹150 instant Yetzo Wallet credit upon referee's first completed job.</p>
+            <p className="text-blue-800">₹150 instant Yetzo Wallet credit upon referee&apos;s first completed job.</p>
           </div>
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-1">
             <span className="font-bold text-blue-900 block">Referee Welcome Gift</span>

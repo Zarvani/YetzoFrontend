@@ -14,7 +14,7 @@ export default function SlugDetailPage() {
   useEffect(() => {
     const fetchRealData = async () => {
       try {
-        const payload = await apiClient('/locations/track/');
+        const payload = await apiClient('locations/cities/');
         setData(payload);
       } catch (err: any) {
         setError(err.message || "Failed to connect to backend via apiClient");
@@ -46,7 +46,7 @@ export default function SlugDetailPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">[Slug] Detail</h2>
-                <p className="text-slate-500 mt-1">Live Endpoint via proxy: <code className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded">/v1/locations/track/</code></p>
+                <p className="text-slate-500 mt-1">Live Endpoint via proxy: <code className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded">/v1/locations/cities/</code></p>
               </div>
             </div>
 

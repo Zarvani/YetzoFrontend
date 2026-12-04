@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { MapPin, Navigation, X, Check, Loader2, AlertCircle } from 'lucide-react';
 import { useLocationStore } from '@/store/useLocationStore';
 
@@ -25,35 +25,7 @@ export function LocationPromptModal() {
     fetchCities();
   }, [fetchCities]);
 
-  // Check permission on initial website visit
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const savedCity = localStorage.getItem('yetzo_selected_city');
-    const permStatus = localStorage.getItem('yetzo_location_permission');
-
-    if (savedCity && permStatus === 'granted') {
-      return;
-    }
-
-    if (navigator.permissions && navigator.permissions.query) {
-      navigator.permissions.query({ name: 'geolocation' as PermissionName }).then((result) => {
-        if (result.state === 'granted') {
-          detectLiveGpsLocation(true);
-        } else if (result.state === 'prompt') {
-          if (!savedCity) {
-            openLocationModal();
-          }
-        }
-      }).catch(() => {
-        if (!savedCity) openLocationModal();
-      });
-    } else if (!savedCity) {
-      openLocationModal();
-    }
-  }, []);
-
-  const detectLiveGpsLocation = (isSilent: boolean = false) => {
+  const detectLiveGpsLocation = useCallback((isSilent: boolean = false) => {
     if (typeof window === 'undefined' || !navigator.geolocation) {
       if (!isSilent) setErrorMsg('Geolocation is not supported by your browser.');
       setShowManualCities(true);
@@ -85,7 +57,6 @@ export function LocationPromptModal() {
               addr.state ||
               '';
 
-            // Match against active operational cities loaded from PostgreSQL
             const matched = cities.find((c) =>
               c.name.toLowerCase().includes(detectedCity.toLowerCase()) ||
               detectedCity.toLowerCase().includes(c.name.toLowerCase())
@@ -120,7 +91,35 @@ export function LocationPromptModal() {
       },
       { timeout: 10000, enableHighAccuracy: true }
     );
-  };
+  }, [cities, closeLocationModal, setHasLocationPermission, setSelectedCity, setUserCoords]);
+
+  // Check permission on initial website visit
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const savedCity = localStorage.getItem('yetzo_selected_city');
+    const permStatus = localStorage.getItem('yetzo_location_permission');
+
+    if (savedCity && permStatus === 'granted') {
+      return;
+    }
+
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' as PermissionName }).then((result) => {
+        if (result.state === 'granted') {
+          detectLiveGpsLocation(true);
+        } else if (result.state === 'prompt') {
+          if (!savedCity) {
+            openLocationModal();
+          }
+        }
+      }).catch(() => {
+        if (!savedCity) openLocationModal();
+      });
+    } else if (!savedCity) {
+      openLocationModal();
+    }
+  }, [detectLiveGpsLocation, openLocationModal]);
 
   const handleSelectCity = (cityName: string, cityId?: string) => {
     setSelectedCity(cityName, cityId);

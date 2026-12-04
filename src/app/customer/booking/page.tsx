@@ -7,7 +7,7 @@ import {
   Zap, Clock, ShieldCheck, MapPin, Plus, Check, 
   Sparkles, Layers, Tag, ArrowRight, AlertCircle, CheckCircle2, Loader2 
 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 import { BookingStepper } from '@/components/booking/BookingStepper';
 import { useBookingStore } from '@/store/useBookingStore';
 
@@ -34,14 +34,13 @@ function CustomerBookingHubPageContent() {
   const fetchInitialData = async () => {
     try {
       setLoading(true);
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
       const [servicesRes, addrRes]: any = await Promise.all([
         apiClient('services/').catch(() => ({ data: [] })),
-        token ? apiClient('locations/addresses/').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+        apiClient('locations/addresses/').catch(() => ({ data: [] })),
       ]);
 
-      const sList: any[] = servicesRes?.data || (Array.isArray(servicesRes) ? servicesRes : servicesRes?.results || []);
-      const aList: any[] = addrRes?.data || (Array.isArray(addrRes) ? addrRes : addrRes?.results || []);
+      const sList: any[] = extractList(servicesRes);
+      const aList: any[] = extractList(addrRes);
 
       setServices(sList);
 
@@ -103,11 +102,11 @@ function CustomerBookingHubPageContent() {
     return sum + Number(price);
   }, 0);
 
-  // Yetzo signature: 15% discount when stacking 2+ chores in a single pro visit
-  const stackingDiscount = selectedChores.length >= 2 ? Math.round(subtotal * 0.15) : 0;
+  // Yetzo signature: 10% discount when stacking 2+ chores in a single pro visit
+  const stackingDiscount = selectedChores.length >= 2 ? Math.round(subtotal * 0.1) : 0;
   const taxableAmount = subtotal - stackingDiscount;
   const gst = selectedChores.length > 0 ? Math.round(taxableAmount * 0.18) : 0;
-  const platformFee = selectedChores.length > 0 ? 29 : 0; // Ultra-transparent minimal fee
+  const platformFee = selectedChores.length > 0 ? 49 : 0; // Platform & booking fee aligned with backend
   const totalAmount = selectedChores.length > 0 ? taxableAmount + gst + platformFee : 0;
 
   const handleProceedToSchedule = () => {
@@ -122,9 +121,19 @@ function CustomerBookingHubPageContent() {
       id: primaryService.id,
       name: primaryService.name,
       description: primaryService.description || primaryService.desc || '',
-      pricing_rules: [{ base_price: primaryService.starting_price || 299 }],
-      category: { name: primaryService.category?.name || primaryService.category_name || 'Home Maintenance' },
-    } as any);
+      pricing_rules: [{ id: primaryService.id, base_price: Number(primaryService.starting_price || primaryService.pricing_rules?.[0]?.base_price || primaryService.price || 299) }],
+      category: { id: primaryService.category?.id || '', name: primaryService.category?.name || primaryService.category_name || 'Home Maintenance' },
+    });
+
+    store.setAdditionalServices(
+      selectedChores.slice(1).map((chore) => ({
+        id: chore.id,
+        name: chore.name,
+        description: chore.description || chore.desc || '',
+        pricing_rules: [{ id: chore.id, base_price: Number(chore.starting_price || chore.pricing_rules?.[0]?.base_price || chore.price || 299) }],
+        category: { id: chore.category?.id || '', name: chore.category?.name || chore.category_name || 'Home Maintenance' },
+      }))
+    );
 
     store.setYetzoVerified(isYetzoVerified);
     store.setSchedule(isInstant, new Date().toISOString().split('T')[0]);
@@ -258,14 +267,14 @@ function CustomerBookingHubPageContent() {
                   2. Select Chores & Services ({services.length})
                 </h2>
                 <p className="text-[12px] text-slate-500 mt-0.5">
-                  Select multiple chores to unlock 15% Task Stacking discount.
+                  Select multiple chores to unlock 10% Task Stacking discount.
                 </p>
               </div>
 
               {selectedChores.length >= 2 && (
                 <span className="text-[11px] font-bold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-sm flex items-center gap-1 font-heading">
                   <Tag className="w-3 h-3" />
-                  15% Bundle Discount Active
+                  10% Bundle Discount Active
                 </span>
               )}
             </div>
@@ -273,7 +282,7 @@ function CustomerBookingHubPageContent() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {services.map((chore) => {
                 const isSelected = selectedChoreIds.includes(chore.id);
-                const price = chore.starting_price || (chore.pricing_rules?.[0]?.base_price ? (chore.pricing_rules[0].base_price > 1000 ? Math.round(chore.pricing_rules[0].base_price / 100) : chore.pricing_rules[0].base_price) : (chore.price || 299));
+                const price = Number(chore.starting_price || chore.pricing_rules?.[0]?.base_price || chore.price || 299);
 
                 return (
                   <div

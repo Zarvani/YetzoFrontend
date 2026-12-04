@@ -19,9 +19,21 @@ export function Header() {
     }
     window.addEventListener("scroll", handleScroll)
 
-    const checkAuth = () => {
-      if (typeof window !== "undefined") {
-        setUserLoggedIn(Boolean(localStorage.getItem("access_token")))
+    const checkAuth = async (evt?: Event) => {
+      const customEvt = evt as CustomEvent<{ loggedIn?: boolean }> | undefined;
+      if (customEvt?.detail && typeof customEvt.detail.loggedIn === 'boolean') {
+        setUserLoggedIn(customEvt.detail.loggedIn);
+        return;
+      }
+      if (typeof window !== "undefined" && localStorage.getItem("access_token")) {
+        setUserLoggedIn(true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/ws-token', { credentials: 'include' });
+        setUserLoggedIn(res.ok);
+      } catch {
+        setUserLoggedIn(false);
       }
     }
     checkAuth()
@@ -35,9 +47,10 @@ export function Header() {
     }
   }, [])
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem("access_token")
     localStorage.removeItem("refresh_token")
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null)
     setUserLoggedIn(false)
     window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: false } }))
     window.location.href = "/"

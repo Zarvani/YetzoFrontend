@@ -4,11 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
 
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
+import '@/types/razorpay';
 
 interface RazorpayButtonProps {
   bookingId: string;
@@ -37,12 +33,12 @@ export function RazorpayButton({ bookingId, amount }: RazorpayButtonProps) {
         };
       }
       
-      const response = (await apiClient('/api/v1/payments/initiate/', {
+      const response = (await apiClient('payments/initiate/', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           booking_id: bookingId,
-          payment_method: 'CARD'
-        })
+          payment_method: 'CARD',
+        },
       })) as PaymentInitResponse;
 
       if (!response.success) {
@@ -82,24 +78,23 @@ export function RazorpayButton({ bookingId, amount }: RazorpayButtonProps) {
       }
 
       // 3. Open Razorpay Checkout Widget
-      const options = {
+      const options: Record<string, unknown> = {
         key: razorpay_key_id,
         amount: orderAmount.toString(),
         currency: currency,
         name: "Yetzo Services",
         description: "Service Booking Payment",
         order_id: provider_order_id,
-        handler: async function (response: any) {
-          // Success handler - Payment captured by Razorpay, waiting for webhook
+        handler: async function (payResponse: { razorpay_payment_id: string }) {
           setFeedback({ type: 'success', message: "Payment Successful! Redirecting..." });
           setTimeout(() => {
-            router.push('/booking/confirmation');
+            router.push(`/customer/booking/success?bookingId=${bookingId}&payId=${payResponse.razorpay_payment_id}`);
           }, 1500);
         },
-        prefill: {
-          name: "Yetzo Customer",
-          email: "customer@example.com",
-          contact: "9999999999"
+        modal: {
+          ondismiss: function () {
+            setIsLoading(false);
+          },
         },
         theme: {
           color: "#2563EB"
@@ -107,6 +102,10 @@ export function RazorpayButton({ bookingId, amount }: RazorpayButtonProps) {
       };
 
       const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', (failure: { error?: { description?: string } }) => {
+        setFeedback({ type: 'error', message: failure?.error?.description || 'Payment failed. Please try again.' });
+        setIsLoading(false);
+      });
       paymentObject.open();
 
     } catch (error) {

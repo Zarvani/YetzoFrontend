@@ -13,11 +13,7 @@ import { useBookingStore } from '@/store/useBookingStore';
 import { apiClient } from '@/lib/apiClient';
 import { CreateBookingPayload, Booking } from '@/types/booking';
 
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
+import type { RazorpayFailureResponse, RazorpaySuccessResponse } from '@/types/razorpay';
 
 export default function BookingPaymentPage() {
   const router = useRouter();
@@ -71,20 +67,20 @@ export default function BookingPaymentPage() {
         is_verified_session: isYetzoVerified,
         scheduled_date: isInstant ? undefined : scheduledDate,
         scheduled_time: isInstant ? undefined : scheduledTime,
+        addons: addons?.length ? addons : undefined,
+        coupon_code: appliedCoupon?.code || undefined,
         items: [
           {
             id: service.id,
             service_id: service.id,
             name: service.name,
             quantity: 1,
-            price: service.base_price || 199,
           },
           ...additionalServices.map((add) => ({
             id: add.id,
             service_id: add.id,
             name: add.name,
             quantity: 1,
-            price: add.base_price || 199,
           })),
         ],
         answers: Object.entries(answers).map(([qId, ans]) => ({
@@ -93,12 +89,12 @@ export default function BookingPaymentPage() {
         })),
       };
 
-      const bookingRes = await apiClient<any>('bookings/', {
+      const bookingRes = await apiClient<{ data?: Booking; error?: string }>('bookings/', {
         method: 'POST',
         body: bookingPayload,
       });
 
-      const bookingData: Booking = bookingRes?.data || bookingRes;
+      const bookingData: Booking = bookingRes?.data || (bookingRes as unknown as Booking);
       if (!bookingData?.id) {
         throw new Error(bookingRes?.error || 'Failed to initialize booking record.');
       }
@@ -113,53 +109,66 @@ export default function BookingPaymentPage() {
       }
 
       // Online Razorpay Payment Trigger
-      if (typeof window !== 'undefined' && window.Razorpay) {
-        try {
-          const initRes = await apiClient<any>('payments/initiate/', {
-            method: 'POST',
-            body: {
-              booking_id: bookingData.id,
-              payment_method: paymentMethod,
-            },
-          });
-
-          const payData = initRes?.data || initRes;
-          const options = {
-            key: payData?.razorpay_key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY || 'rzp_test_placeholder',
-            amount: payData?.amount || pricing.totalAmount * 100,
-            currency: payData?.currency || 'INR',
-            name: 'Yetzo Instant House Help',
-            description: `Payment for ${bookingData.booking_reference}`,
-            order_id: payData?.provider_order_id,
-            handler: function (response: any) {
-              router.push(
-                `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}&payId=${response.razorpay_payment_id}`
-              );
-            },
-            prefill: {
-              name: 'Customer',
-              contact: '9999999999',
-            },
-            theme: {
-              color: '#2563EB',
-            },
-          };
-
-          const rzp = new window.Razorpay(options);
-          rzp.open();
-        } catch (gatewayErr: any) {
-          console.warn('Payment gateway fallback:', gatewayErr);
-          router.push(
-            `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}`
-          );
-        }
-      } else {
-        router.push(
-          `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}`
-        );
+      if (typeof window === 'undefined' || !window.Razorpay) {
+        setError('Payment gateway is still loading or blocked. Please refresh and retry payment.');
+        return;
       }
-    } catch (err: any) {
-      setError(err?.message || 'Failed to complete order. Please verify details.');
+
+      const initRes = await apiClient<{
+        success?: boolean;
+        error?: string;
+        data?: {
+          razorpay_key_id?: string;
+          amount?: number;
+          currency?: string;
+          provider_order_id?: string;
+        };
+      }>('payments/initiate/', {
+        method: 'POST',
+        body: {
+          booking_id: bookingData.id,
+          payment_method: paymentMethod,
+        },
+      });
+
+      const payData = initRes?.data;
+      const razorpayKey = payData?.razorpay_key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY;
+      if (!razorpayKey || !payData?.provider_order_id) {
+        throw new Error(initRes?.error || 'Failed to initialize Razorpay payment order.');
+      }
+
+      const options: Record<string, unknown> = {
+        key: razorpayKey,
+        amount: payData.amount || pricing.totalAmount * 100,
+        currency: payData.currency || 'INR',
+        name: 'Yetzo Instant House Help',
+        description: `Payment for ${bookingData.booking_reference}`,
+        order_id: payData.provider_order_id,
+        handler: function (response: RazorpaySuccessResponse) {
+          router.push(
+            `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}&payId=${response.razorpay_payment_id}`
+          );
+        },
+        modal: {
+          ondismiss: function () {
+            setError('Payment was cancelled before completion. You can retry payment anytime.');
+            setLoading(false);
+          },
+        },
+        theme: {
+          color: '#2563EB',
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (failure: RazorpayFailureResponse) => {
+        setError(failure?.error?.description || 'Payment failed. Please try another method.');
+        setLoading(false);
+      });
+      rzp.open();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to complete order. Please verify details.';
+      setError(msg);
     } finally {
       setLoading(false);
     }

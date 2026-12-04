@@ -77,7 +77,7 @@ export default function SearchPage() {
                   <h3 className="font-black text-slate-900">{srv.name}</h3>
                   <p className="text-sm text-slate-500 font-medium mt-0.5">{srv.category?.name}</p>
                   <p className="font-black text-blue-600 mt-1">
-                    ₹{srv.starting_price || srv.base_price || (srv.pricing_rules?.[0]?.base_price ? (srv.pricing_rules[0].base_price > 1000 ? Math.round(srv.pricing_rules[0].base_price / 100) : srv.pricing_rules[0].base_price) : 299)}
+                    ₹{srv.starting_price || srv.base_price || srv.pricing_rules?.[0]?.base_price || 299}
                   </p>
                 </div>
                 <div className="flex items-center">

@@ -22,7 +22,9 @@ export default function ProfessionalLoginPage() {
     try {
       setLoading(true);
       setError(null);
-      const formattedPhone = phone.startsWith('+91') ? phone : `+91${phone}`;
+      const digits = phone.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
 
       const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
@@ -34,11 +36,10 @@ export default function ProfessionalLoginPage() {
       if (res.ok && data.success) {
         router.push(`/professional/pro/otp?phone=${encodeURIComponent(formattedPhone)}`);
       } else {
-        // Fallback directly to OTP entry for testing
-        router.push(`/professional/pro/otp?phone=${encodeURIComponent(formattedPhone)}`);
+        setError(data.error || data.detail || 'Could not send verification code. Please check your number.');
       }
-    } catch (err: any) {
-      router.push(`/professional/pro/otp?phone=${encodeURIComponent(phone)}`);
+    } catch {
+      setError('Network connection error. Please try again.');
     } finally {
       setLoading(false);
     }

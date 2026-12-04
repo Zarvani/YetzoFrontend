@@ -49,9 +49,10 @@ export default function ProfessionalSettingsPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null);
     router.push('/professional/pro/login');
   };
 

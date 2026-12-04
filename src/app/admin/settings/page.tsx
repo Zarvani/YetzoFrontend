@@ -55,10 +55,14 @@ export default function AdminSettingsPage() {
         </div>
 
         {saved && (
-          <span className="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> Saved
+          <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full flex items-center gap-1">
+            <CheckCircle2 className="w-3.5 h-3.5" /> Saved locally (preview)
           </span>
         )}
+      </div>
+
+      <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs font-medium">
+        Note: Global runtime parameters here are saved to this browser only and do not mutate live backend pricing or dispatch config yet.
       </div>
 
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">

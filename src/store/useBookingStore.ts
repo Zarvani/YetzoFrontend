@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { ServiceItem, AddressItem, CouponItem, Booking } from '@/types/booking';
+import type { ServiceItem, AddressItem, CouponItem, Booking } from '../types/booking';
 
 export interface BookingState {
   service: ServiceItem | null;
@@ -12,19 +12,20 @@ export interface BookingState {
   scheduledTime: string;
   scheduledSlotLabel: string;
   appliedCoupon: CouponItem | null;
-  answers: Record<string, any>;
+  answers: Record<string, string | string[]>;
   addons: string[];
   preferredProfessionalId: string | null;
   currentBooking: Booking | null;
 
   // Actions
   setService: (service: ServiceItem) => void;
+  setAdditionalServices: (services: ServiceItem[]) => void;
   toggleAdditionalService: (service: ServiceItem) => void;
   setAddress: (address: AddressItem) => void;
   setSchedule: (isInstant: boolean, date?: string, time?: string, slotLabel?: string) => void;
   setYetzoVerified: (verified: boolean) => void;
   setCoupon: (coupon: CouponItem | null) => void;
-  setAnswers: (answers: Record<string, any>) => void;
+  setAnswers: (answers: Record<string, string | string[]>) => void;
   setAddons: (addons: string[]) => void;
   setPreferredProfessional: (id: string | null) => void;
   setCurrentBooking: (booking: Booking | null) => void;
@@ -41,14 +42,13 @@ export interface BookingState {
 
 const getBasePrice = (srv: ServiceItem | null): number => {
   if (!srv) return 0;
-  if ((srv as any).starting_price) {
-    return Number((srv as any).starting_price);
+  if ((srv as { starting_price?: number | string }).starting_price) {
+    return Number((srv as { starting_price?: number | string }).starting_price);
   }
   if (srv.pricing_rules && srv.pricing_rules.length > 0) {
-    const p = srv.pricing_rules[0].base_price;
-    return Number(p > 10000 ? p / 100 : p) || 199;
+    return Number(srv.pricing_rules[0].base_price) || 199;
   }
-  return srv.base_price ? Number(srv.base_price > 10000 ? srv.base_price / 100 : srv.base_price) : 199;
+  return srv.base_price ? Number(srv.base_price) : 199;
 };
 
 export const useBookingStore = create<BookingState>()(
@@ -69,6 +69,7 @@ export const useBookingStore = create<BookingState>()(
       currentBooking: null,
 
       setService: (service) => set({ service }),
+      setAdditionalServices: (additionalServices) => set({ additionalServices }),
 
       toggleAdditionalService: (service) => {
         const { additionalServices } = get();
@@ -108,8 +109,8 @@ export const useBookingStore = create<BookingState>()(
         const addPrices = additionalServices.reduce((sum, s) => sum + getBasePrice(s), 0);
         const subtotal = mainPrice + addPrices;
 
-        // Task Stacking discount: 15% off for 2+ chores/services (Yetzo signature)
-        let discount = additionalServices.length > 0 ? Math.round(subtotal * 0.15) : 0;
+        // Task Stacking discount: 10% off for 2+ chores/services (aligned with backend pricing)
+        let discount = additionalServices.length > 0 ? Math.round(subtotal * 0.1) : 0;
 
         // Apply coupon if present
         if (appliedCoupon) {
@@ -126,7 +127,7 @@ export const useBookingStore = create<BookingState>()(
 
         const taxableAmount = Math.max(0, subtotal - discount);
         const taxes = Math.round(taxableAmount * 0.18); // 18% GST
-        const platformFee = 29; // Ultra-transparent minimal fee
+        const platformFee = 49; // Platform & booking fee aligned with backend
         const totalAmount = taxableAmount + taxes + platformFee;
 
         return {

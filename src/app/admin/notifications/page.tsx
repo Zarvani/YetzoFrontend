@@ -5,31 +5,39 @@ import { Bell, Send, CheckCircle2, AlertCircle, Users, Loader2 } from 'lucide-re
 import { apiClient } from '@/lib/apiClient';
 
 export default function AdminNotificationsPage() {
-  const [targetAudience, setTargetAudience] = useState<'ALL_CUSTOMERS' | 'FLEET_PARTNERS' | 'OPS_STAFF'>('ALL_CUSTOMERS');
+  const [userId, setUserId] = useState('');
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !message.trim()) return;
+    if (!userId.trim() || !title.trim() || !message.trim()) {
+      setErrorMsg('Recipient user UUID, title, and message body are required.');
+      return;
+    }
 
     try {
       setSending(true);
+      setErrorMsg(null);
       await apiClient('notifications/internal/send/', {
         method: 'POST',
         body: {
+          user_id: userId.trim(),
           title: title.trim(),
-          message: message.trim(),
-          target: targetAudience,
+          body: message.trim(),
+          channel: 'PUSH',
         },
-      }).catch(() => null);
+      });
 
-      setSuccessMsg(`Push notification broadcasted to ${targetAudience.replace('_', ' ')}.`);
+      setSuccessMsg(`Push notification sent to user ${userId.trim()}.`);
       setTitle('');
       setMessage('');
       setTimeout(() => setSuccessMsg(null), 4000);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to dispatch notification.');
     } finally {
       setSending(false);
     }
@@ -40,9 +48,9 @@ export default function AdminNotificationsPage() {
       <div>
         <div className="flex items-center gap-2">
           <Bell className="w-6 h-6 text-[#2563EB]" />
-          <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">System Push Broadcast Console</h1>
+          <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">System Push Notification Console</h1>
         </div>
-        <p className="text-xs text-slate-500 mt-1">Send emergency weather alerts, promotional announcements, and fleet notifications.</p>
+        <p className="text-xs text-slate-500 mt-1">Dispatch targeted operational alerts to a specific customer or partner account.</p>
       </div>
 
       {successMsg && (
@@ -52,30 +60,25 @@ export default function AdminNotificationsPage() {
         </div>
       )}
 
+      {errorMsg && (
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-700 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">
         <form onSubmit={handleBroadcast} className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Target Audience</label>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: 'ALL_CUSTOMERS', label: 'All Customers' },
-                { id: 'FLEET_PARTNERS', label: 'Fleet Partners' },
-                { id: 'OPS_STAFF', label: 'Ops Staff' },
-              ].map((aud) => (
-                <button
-                  key={aud.id}
-                  type="button"
-                  onClick={() => setTargetAudience(aud.id as any)}
-                  className={`py-2.5 rounded-xl border font-bold transition text-xs ${
-                    targetAudience === aud.id
-                      ? 'border-[#2563EB] bg-blue-50 text-blue-900'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  {aud.label}
-                </button>
-              ))}
-            </div>
+            <label className="block font-bold text-slate-700 mb-1">Recipient User ID (UUID)</label>
+            <input
+              type="text"
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs text-slate-900"
+              required
+            />
           </div>
 
           <div>

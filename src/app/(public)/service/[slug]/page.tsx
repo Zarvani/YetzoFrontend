@@ -30,7 +30,7 @@ function ServiceDetailContent() {
     if (item.pricing_rules && item.pricing_rules.length > 0) {
       const bp = item.pricing_rules[0].base_price;
       if (bp) {
-        return bp > 1000 ? Math.round(bp / 100) : Number(bp);
+        return Number(bp);
       }
     }
     return 0;

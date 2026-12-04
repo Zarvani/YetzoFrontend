@@ -44,9 +44,9 @@ function OpsDispatchDetailContent() {
     try {
       setDispatching(true);
       setError(null);
-      await apiClient(`bookings/${bookingId}/assign_pro/`, {
-        method: 'POST',
-        body: { professional_id: proId },
+      await apiClient(`bookings/${bookingId}/status/`, {
+        method: 'PATCH',
+        body: { professional_id: proId, new_status: 'ASSIGNED' },
       });
       setSuccessMsg('Partner successfully dispatched to booking.');
       fetchDispatchState();

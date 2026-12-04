@@ -24,11 +24,13 @@ export default function ProfessionalPayoutsPage() {
         apiClient('payments/wallet/').catch(() => null),
         apiClient('auth/me/').catch(() => null),
       ]);
-      if (walletRes?.balance !== undefined) {
-        setBalance(Number(walletRes.balance));
+      const walletData = walletRes?.data || walletRes;
+      const userData = userRes?.data?.user || userRes?.data || userRes;
+      if (walletData?.balance !== undefined) {
+        setBalance(Number(walletData.balance));
       }
-      if (userRes?.phone_number) {
-        setUpiId(`${userRes.phone_number}@upi`);
+      if (userData?.phone_number || userData?.phone) {
+        setUpiId(`${userData.phone_number || userData.phone}@upi`);
       }
     } finally {
       setLoading(false);
@@ -54,17 +56,18 @@ export default function ProfessionalPayoutsPage() {
     try {
       setWithdrawing(true);
       setError(null);
-      await apiClient('payments/wallet/withdraw/', {
+      await apiClient('finance/payouts/request/', {
         method: 'POST',
         body: { amount: amt, upi_id: upiId },
-      }).catch(() => null);
+      });
 
       setBalance((prev) => Math.max(0, prev - amt));
-      setSuccessMsg(`Instant payout of ₹${amt} initiated to ${upiId}. Expected in 2 minutes.`);
+      setSuccessMsg(`Payout request for ₹${amt} queued to ${upiId}.`);
       setWithdrawAmount('');
       setTimeout(() => setSuccessMsg(null), 4000);
-    } catch (err: any) {
-      setError(err?.message || 'Payout failed. Please try again.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Payout failed. Please try again.';
+      setError(msg);
     } finally {
       setWithdrawing(false);
     }

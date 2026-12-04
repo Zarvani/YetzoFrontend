@@ -114,7 +114,7 @@ function OpsProfessionalDetailContent() {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Phone: <span className="font-mono font-bold text-slate-700">{pro?.user?.phone}</span> • Joined {new Date(pro?.created_at || Date.now()).toLocaleDateString()}
+              Phone: <span className="font-mono font-bold text-slate-700">{pro?.user?.phone}</span> • Joined {pro?.created_at ? new Date(pro.created_at).toLocaleDateString() : 'N/A'}
             </p>
           </div>
         </div>

@@ -51,44 +51,65 @@ function BookingLiveTrackContent() {
 
   useEffect(() => {
     if (!bookingId) return;
+    let active = true;
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/tracking/${bookingId}/`;
-
-    try {
-      const ws = new WebSocket(wsUrl);
-      wsRef.current = ws;
-
-      ws.onopen = () => setWsConnected(true);
-      ws.onclose = () => setWsConnected(false);
-      ws.onmessage = (event) => {
-        try {
-          const payload = JSON.parse(event.data);
-          if (payload.type === 'location_update') {
-            setPartnerLocation({ lat: payload.latitude, lng: payload.longitude });
-            if (payload.eta_minutes) setEtaMinutes(payload.eta_minutes);
-          } else if (payload.type === 'status_update') {
-            setBooking((prev: any) => ({
-              ...prev,
-              status: payload.status,
-              assigned_professional: payload.professional_name ? {
-                user: {
-                  first_name: payload.professional_name,
-                  phone: payload.professional_phone,
-                },
-                rating: payload.rating || 4.9,
-              } : prev?.assigned_professional
-            }));
-          }
-        } catch (e) {
-          console.warn('WS message parse note:', e);
+    const connectTracking = async () => {
+      let token = '';
+      try {
+        const res = await fetch('/api/auth/ws-token', { credentials: 'include' });
+        if (res.ok) {
+          const data = (await res.json()) as { token?: string | null };
+          token = data.token || '';
         }
-      };
-    } catch (err) {
-      console.warn('Live tracking websocket fallback:', err);
-    }
+      } catch {
+        token = '';
+      }
+      if (!active || !token) return;
+
+      const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/api(\/v1)?\/?$/, '');
+      const wsBase =
+        process.env.NEXT_PUBLIC_WS_URL ||
+        (apiBase ? `${apiBase.replace(/^http/, 'ws')}/ws` : 'wss://sak.yetzo.com/ws');
+      const wsUrl = `${wsBase}/tracking/${bookingId}/?token=${encodeURIComponent(token)}`;
+
+      try {
+        const ws = new WebSocket(wsUrl);
+        wsRef.current = ws;
+
+        ws.onopen = () => setWsConnected(true);
+        ws.onclose = () => setWsConnected(false);
+        ws.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            if (payload.type === 'location_update') {
+              setPartnerLocation({ lat: payload.latitude, lng: payload.longitude });
+              if (payload.eta_minutes) setEtaMinutes(payload.eta_minutes);
+            } else if (payload.type === 'status_update') {
+              setBooking((prev: any) => ({
+                ...prev,
+                status: payload.status,
+                assigned_professional: payload.professional_name ? {
+                  user: {
+                    first_name: payload.professional_name,
+                    phone: payload.professional_phone,
+                  },
+                  rating: payload.rating || 4.9,
+                } : prev?.assigned_professional
+              }));
+            }
+          } catch (e) {
+            console.warn('WS message parse note:', e);
+          }
+        };
+      } catch (err) {
+        console.warn('Live tracking websocket fallback:', err);
+      }
+    };
+
+    connectTracking();
 
     return () => {
+      active = false;
       if (wsRef.current) wsRef.current.close();
     };
   }, [bookingId]);
@@ -222,7 +243,7 @@ function BookingLiveTrackContent() {
               </div>
               <div className="flex items-center justify-between bg-slate-50 p-3 rounded-sm border border-slate-200">
                 <span className="text-2xl font-mono font-bold tracking-widest text-slate-900">
-                  {booking.start_otp || '4829'}
+                  {booking.start_otp || '----'}
                 </span>
                 <button
                   onClick={() => booking.start_otp && copyToClipboard(booking.start_otp)}
@@ -275,13 +296,22 @@ function BookingLiveTrackContent() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                <a
-                  href={pro?.user?.phone ? `tel:${pro.user.phone}` : 'tel:9999999999'}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-sm text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 transition font-heading uppercase tracking-wider"
-                >
-                  <Phone className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Call (Masked)</span>
-                </a>
+                {pro?.user?.phone ? (
+                  <a
+                    href={`tel:${pro.user.phone}`}
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-sm text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 transition font-heading uppercase tracking-wider"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Call Partner</span>
+                  </a>
+                ) : (
+                  <span
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-sm text-xs font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed font-heading uppercase tracking-wider"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Awaiting Assign</span>
+                  </span>
+                )}
                 <Link
                   href={`/customer/support/chat?bookingId=${bookingId}`}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-sm text-xs font-medium bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition font-heading uppercase tracking-wider"

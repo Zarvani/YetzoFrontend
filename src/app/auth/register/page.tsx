@@ -25,11 +25,15 @@ export default function CustomerSignupPage() {
     setError(null);
 
     try {
-      // 1. Send OTP via standard Yetzo Auth endpoint
-      const res = await fetch('/api/proxy/v1/auth/login/', {
+      const digits = phone.replace(/\D/g, '');
+      const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
+      const formattedPhone = `+91${clean10}`;
+
+      // 1. Send OTP via Yetzo Auth endpoint
+      const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone_number: formattedPhone }),
       });
 
       const data = await res.json();
@@ -38,19 +42,12 @@ export default function CustomerSignupPage() {
         if (fullName.trim()) {
           localStorage.setItem('yetzo_pending_name', fullName.trim());
         }
-        router.push(`/auth/verify-otp?phone=${encodeURIComponent(phone)}`);
+        router.push(`/auth/verify-otp?phone=${encodeURIComponent(formattedPhone)}`);
       } else {
-        // Fallback or retry
-        if (fullName.trim()) {
-          localStorage.setItem('yetzo_pending_name', fullName.trim());
-        }
-        router.push(`/auth/verify-otp?phone=${encodeURIComponent(phone)}`);
+        setError(data.error || data.detail || 'Could not send verification OTP. Please check your number.');
       }
-    } catch (err: any) {
-      if (fullName.trim()) {
-        localStorage.setItem('yetzo_pending_name', fullName.trim());
-      }
-      router.push(`/auth/verify-otp?phone=${encodeURIComponent(phone)}`);
+    } catch {
+      setError('Network connection error. Please try again.');
     } finally {
       setLoading(false);
     }

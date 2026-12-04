@@ -157,28 +157,28 @@ function BookingDetailPageContent() {
           <div className="space-y-2 text-sm font-medium">
             <div className="flex justify-between text-slate-600">
               <span>Service Base Price</span>
-              <span>₹{((booking.base_price || 0)/100).toLocaleString('en-IN')}</span>
+              <span>₹{Number(booking.base_price || 0).toLocaleString('en-IN')}</span>
             </div>
             {booking.addons_price > 0 && (
               <div className="flex justify-between text-slate-600">
                 <span>Addons & Packages</span>
-                <span>₹{((booking.addons_price || 0)/100).toLocaleString('en-IN')}</span>
+                <span>₹{Number(booking.addons_price || 0).toLocaleString('en-IN')}</span>
               </div>
             )}
             {booking.discount > 0 && (
               <div className="flex justify-between text-green-600">
                 <span>Discount</span>
-                <span>-₹{((booking.discount || 0)/100).toLocaleString('en-IN')}</span>
+                <span>-₹{Number(booking.discount || 0).toLocaleString('en-IN')}</span>
               </div>
             )}
             <div className="flex justify-between text-slate-600">
               <span>Taxes & Fee</span>
-              <span>₹{((booking.taxes || 0) > 5000 ? (booking.taxes || 0)/100 : (booking.taxes || 0)).toLocaleString('en-IN')}</span>
+              <span>₹{Number((booking.taxes || 0) + (booking.platform_fee || 0)).toLocaleString('en-IN')}</span>
             </div>
             <div className="border-t border-slate-100 pt-3 mt-3 flex justify-between items-center">
               <span className="font-black text-slate-900">Total Amount</span>
               <span className="font-black text-slate-900 text-lg">
-                ₹{((booking.total_amount || 0) > 50000 ? (booking.total_amount || 0)/100 : (booking.total_amount || 0)).toLocaleString('en-IN')}
+                ₹{Number(booking.total_amount || 0).toLocaleString('en-IN')}
               </span>
             </div>
           </div>

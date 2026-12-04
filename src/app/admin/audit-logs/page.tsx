@@ -24,40 +24,8 @@ export default function AdminAuditLogsPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('audit/logs/').catch(() => []);
-      const list = Array.isArray(res) ? res : res?.results || [];
-      if (list.length > 0) {
-        setLogs(list);
-      } else {
-        setLogs([
-          {
-            id: 'l1',
-            action: 'DISPATCH_OVERRIDE',
-            actor: 'Super Admin (Ops)',
-            resource_type: 'Booking',
-            resource_id: 'BK9481',
-            ip_address: '103.212.145.88',
-            created_at: new Date().toISOString(),
-          },
-          {
-            id: 'l2',
-            action: 'ESCROW_PAYOUT_RELEASE',
-            actor: 'System Automation',
-            resource_type: 'Wallet',
-            resource_id: 'TX8192',
-            ip_address: '103.212.145.90',
-            created_at: new Date(Date.now() - 3600000).toISOString(),
-          },
-          {
-            id: 'l3',
-            action: 'KYC_PARTNER_VERIFIED',
-            actor: 'Compliance Officer',
-            resource_type: 'Professional',
-            resource_id: 'PR3912',
-            ip_address: '103.212.145.89',
-            created_at: new Date(Date.now() - 7200000).toISOString(),
-          },
-        ]);
-      }
+      const list = Array.isArray(res) ? res : res?.results || res?.data || [];
+      setLogs(list);
     } catch (e) {
       console.warn('Audit logs load error:', e);
     } finally {

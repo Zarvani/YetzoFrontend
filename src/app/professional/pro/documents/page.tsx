@@ -65,13 +65,14 @@ export default function ProfessionalDocumentsPage() {
       setUploadingId(doc.id);
       setErrorMsg(null);
 
+      const tsSuffix = new Date().toISOString().replace(/\D/g, '').slice(-8);
       await apiClient('professionals/me/documents/', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           document_type: doc.doc_type,
-          file_url: `https://storage.yetzo.internal/kyc/${doc.id}_${Date.now()}.pdf`,
-          document_number: `DOC-${Date.now().toString().slice(-6)}`,
-        }),
+          file_url: `https://storage.yetzo.internal/kyc/${doc.id}_${tsSuffix}.pdf`,
+          document_number: `DOC-${tsSuffix.slice(-6)}`,
+        },
       });
 
       setDocs((prev) =>

@@ -112,14 +112,14 @@ export default function CartPage() {
               <div className="flex-1">
                 <h3 className="font-bold text-slate-900 text-lg mb-1">{item.service?.name}</h3>
                 {item.variant && <p className="text-xs text-blue-600 font-bold mb-1">{item.variant.name}</p>}
-                <p className="text-slate-900 font-black mb-2">₹{((item.unit_price || 0) / 100).toLocaleString('en-IN')}</p>
+                <p className="text-slate-900 font-black mb-2">₹{Number(item.unit_price || 0).toLocaleString('en-IN')}</p>
                 
                 {item.addons?.length > 0 && (
                   <div className="space-y-2 mt-4 border-t border-slate-100 pt-4">
                     {item.addons.map((addon: any, idx: number) => (
                       <div key={idx} className="flex justify-between items-center text-sm">
                         <span className="text-slate-600 font-medium">+ {addon.addon?.name || 'Addon'}</span>
-                        <span className="text-slate-900 font-bold">₹{((addon.price || 0) / 100).toLocaleString('en-IN')}</span>
+                        <span className="text-slate-900 font-bold">₹{Number(addon.price || 0).toLocaleString('en-IN')}</span>
                       </div>
                     ))}
                   </div>
@@ -155,27 +155,27 @@ export default function CartPage() {
            <div className="space-y-3 text-sm">
              <div className="flex justify-between">
                <span className="text-slate-600 font-medium">Item Total</span>
-               <span className="text-slate-900 font-bold">₹{((cart.subtotal || 0)/100).toLocaleString('en-IN')}</span>
+               <span className="text-slate-900 font-bold">₹{Number(cart.subtotal || 0).toLocaleString('en-IN')}</span>
              </div>
              {cart.discount > 0 && (
                <div className="flex justify-between text-green-600">
                  <span className="font-medium">Discount</span>
-                 <span className="font-bold">-₹{((cart.discount || 0)/100).toLocaleString('en-IN')}</span>
+                 <span className="font-bold">-₹{Number(cart.discount || 0).toLocaleString('en-IN')}</span>
                </div>
              )}
              <div className="flex justify-between">
                <span className="text-slate-600 font-medium flex items-center gap-1">Taxes & Fee <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>
-               <span className="text-slate-900 font-bold">₹{(((cart.tax || 0) + (cart.service_fee || 0))/100).toLocaleString('en-IN')}</span>
+               <span className="text-slate-900 font-bold">₹{Number((cart.tax || 0) + (cart.service_fee || 0)).toLocaleString('en-IN')}</span>
              </div>
              <div className="flex justify-between border-t border-slate-100 pt-3 mt-3">
                <span className="text-slate-900 font-black text-lg">Total</span>
-               <span className="text-slate-900 font-black text-lg">₹{((cart.total || 0)/100).toLocaleString('en-IN')}</span>
+               <span className="text-slate-900 font-black text-lg">₹{Number(cart.total || 0).toLocaleString('en-IN')}</span>
              </div>
            </div>
            {cart.discount > 0 && (
              <div className="mt-4 bg-green-50 text-green-700 p-3 rounded-xl text-xs font-bold flex items-center gap-2">
                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"></path></svg>
-               Hurray! You saved ₹{((cart.discount || 0)/100).toLocaleString('en-IN')} on this order
+               Hurray! You saved ₹{Number(cart.discount || 0).toLocaleString('en-IN')} on this order
              </div>
            )}
         </motion.div>
@@ -189,7 +189,7 @@ export default function CartPage() {
       {/* Sticky Bottom Action Bar */}
       <div className="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 p-4 px-6 pb-safe flex items-center justify-between z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.08)]">
         <div>
-           <h3 className="text-2xl font-black text-slate-900">₹{((cart.total || 0)/100).toLocaleString('en-IN')}</h3>
+           <h3 className="text-2xl font-black text-slate-900">₹{Number(cart.total || 0).toLocaleString('en-IN')}</h3>
            <p className="text-xs font-bold text-blue-600 cursor-pointer">View detailed bill</p>
         </div>
         <button 

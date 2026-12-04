@@ -33,7 +33,7 @@ export default function WalletPage() {
           <div className="relative z-10">
             <p className="text-blue-100 text-sm font-medium mb-1">Available Balance</p>
             <h2 className="text-4xl font-black mb-6">
-              ₹{loading ? '---' : ((wallet?.balance || 0) / 100).toLocaleString('en-IN')}
+              ₹{loading ? '---' : Number(wallet?.balance || 0).toLocaleString('en-IN')}
             </h2>
             <div className="flex gap-3">
               <button className="flex-1 bg-white text-blue-600 font-bold py-2.5 rounded-xl text-sm">Add Money</button>
@@ -79,7 +79,7 @@ export default function WalletPage() {
                   </div>
                   <div className="text-right">
                     <p className={`font-black ${t.transaction_type === 'CREDIT' ? 'text-green-600' : 'text-slate-900'}`}>
-                      {t.transaction_type === 'CREDIT' ? '+' : '-'}₹{((t.amount || 0)/100).toLocaleString('en-IN')}
+                      {t.transaction_type === 'CREDIT' ? '+' : '-'}₹{Number(t.amount || 0).toLocaleString('en-IN')}
                     </p>
                   </div>
                 </div>

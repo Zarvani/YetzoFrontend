@@ -27,20 +27,34 @@ export default function CustomerLayout({
   ];
 
   React.useEffect(() => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("access_token");
-      setIsAuthenticated(Boolean(token));
+    let active = true;
+    const verifySession = async () => {
+      let authed = typeof window !== 'undefined' && Boolean(localStorage.getItem('access_token'));
+      if (!authed) {
+        try {
+          const res = await fetch('/api/auth/ws-token', { credentials: 'include' });
+          authed = res.ok;
+        } catch {
+          authed = false;
+        }
+      }
+      if (!active) return;
+      setIsAuthenticated(authed);
 
-      // If user is on an account management route (not booking) and has no token, redirect to login
-      if (!isBookingRoute && !token) {
+      if (!isBookingRoute && !authed) {
         router.replace('/auth/login?redirect=' + encodeURIComponent(pathname || '/customer/bookings'));
       }
-    }
+    };
+    verifySession();
+    return () => {
+      active = false;
+    };
   }, [pathname, isBookingRoute, router]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null);
     window.location.href = "/auth/login";
   };
 

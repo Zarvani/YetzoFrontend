@@ -9,15 +9,19 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiClient('auth/me/')
-      .then((res: any) => setUser(res.data?.user || null))
+    apiClient<{ data?: { user?: unknown } | unknown }>('auth/me/')
+      .then((res) => {
+        const d = res?.data as { user?: unknown } | undefined;
+        setUser(d?.user || res?.data || res || null);
+      })
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => null);
     router.push('/auth/login');
   };
 

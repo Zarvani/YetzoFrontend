@@ -45,9 +45,9 @@ function ProJobDetailContent() {
     try {
       setActionLoading(true);
       setError(null);
-      await apiClient(`bookings/${jobId}/verify_otp/`, {
-        method: 'POST',
-        body: { otp: otpInput },
+      await apiClient(`bookings/${jobId}/status/`, {
+        method: 'PATCH',
+        body: { new_status: 'IN_PROGRESS', start_otp: otpInput },
       });
       setStatusMessage('Start OTP verified! Work session in progress with Yetzo Bodycam recording.');
       setOtpInput('');
@@ -69,11 +69,11 @@ function ProJobDetailContent() {
     try {
       setActionLoading(true);
       setError(null);
-      await apiClient(`bookings/${jobId}/verify_otp/`, {
-        method: 'POST',
-        body: { otp: otpInput },
+      await apiClient(`bookings/${jobId}/status/`, {
+        method: 'PATCH',
+        body: { new_status: 'COMPLETED', end_otp: otpInput },
       });
-      setStatusMessage('Job completed! ₹' + Math.round(Number(booking?.total_amount || 499) * 0.8) + ' released to your wallet.');
+      setStatusMessage('Job completed! 80% escrow payout released to your wallet.');
       setOtpInput('');
       fetchJob();
     } catch (err: any) {

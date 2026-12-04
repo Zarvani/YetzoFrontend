@@ -107,7 +107,7 @@ export default function AdminFeatureFlagsPage() {
             Enterprise Feature Flags & Rollout Controls
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Toggle dark-dispatch velocity, bodycam encryption, and warranty guarantee engines in real time.
+            Toggle dark-dispatch velocity, bodycam encryption, and warranty guarantee engines (browser-local preview state).
           </p>
         </div>
 
@@ -116,6 +116,10 @@ export default function AdminFeatureFlagsPage() {
             {flags.filter((f) => f.enabled).length}/{flags.length} Flags Active
           </span>
         </div>
+      </div>
+
+      <div className="p-3 bg-amber-50 border border-amber-200 rounded-sm text-xs text-amber-900">
+        Browser Preview Only: Flag toggles persist in local browser storage and are not synced to the backend runtime yet.
       </div>
 
       {feedback && (

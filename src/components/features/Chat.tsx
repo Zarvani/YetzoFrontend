@@ -15,29 +15,47 @@ export function ChatBox({ bookingId, recipientName }: ChatProps) {
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
-    const token = localStorage.getItem("yetzo_access_token")
-    if (!token) return
+    let active = true;
 
-    // Connect to WebSocket Server
-    const wsUrl = "wss://sak.yetzo.com/ws"
-    ws.current = new WebSocket(`${wsUrl}/chat/${bookingId}/?token=${token}`)
-
-    ws.current.onopen = () => {
-      console.log("Connected to chat server")
-    }
-
-    ws.current.onmessage = (event) => {
+    const connectSocket = async () => {
+      let token: string | null = null;
       try {
-        const data = JSON.parse(event.data)
-        setMessages((prev) => [...prev, { text: data.message, sender: "them" }])
-      } catch (e) {
-        console.error("Failed to parse message", e)
+        const res = await fetch('/api/auth/ws-token', { credentials: 'include' });
+        if (res.ok) {
+          const data = (await res.json()) as { token?: string | null };
+          token = data.token ?? null;
+        }
+      } catch {
+        token = null;
       }
-    }
+      if (!active || !token) return;
+
+      const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/api(\/v1)?\/?$/, '');
+      const wsBase =
+        process.env.NEXT_PUBLIC_WS_URL ||
+        (apiBase ? `${apiBase.replace(/^http/, 'ws')}/ws` : 'wss://sak.yetzo.com/ws');
+
+      const socket = new WebSocket(`${wsBase}/chat/${bookingId}/?token=${encodeURIComponent(token)}`);
+      ws.current = socket;
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data) as { message?: string };
+          if (data.message) {
+            setMessages((prev) => [...prev, { text: data.message as string, sender: "them" }]);
+          }
+        } catch (e) {
+          console.error("Failed to parse message", e);
+        }
+      };
+    };
+
+    connectSocket();
 
     return () => {
-      ws.current?.close()
-    }
+      active = false;
+      ws.current?.close();
+    };
   }, [bookingId])
 
   React.useEffect(() => {

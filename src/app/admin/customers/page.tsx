@@ -23,14 +23,13 @@ export default function AdminCustomersPage() {
   const fetchCustomers = async () => {
     try {
       setLoading(true);
-      const res: any = await apiClient('users/').catch(() => []);
-      const list = Array.isArray(res) ? res : res?.results || [];
+      const res: any = await apiClient('users/admin/list/').catch(() => []);
+      const list = Array.isArray(res) ? res : res?.results || res?.data || [];
       if (list.length > 0) {
         setCustomers(list);
       } else {
-        // Fetch from bookings customers
         const bRes: any = await apiClient('bookings/').catch(() => []);
-        const bList = Array.isArray(bRes) ? bRes : bRes?.results || [];
+        const bList = Array.isArray(bRes) ? bRes : bRes?.results || bRes?.data || [];
         const unique = Array.from(
           new Map(bList.filter((b: any) => b.customer).map((b: any) => [b.customer.phone, b.customer])).values()
         );

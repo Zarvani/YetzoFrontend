@@ -54,12 +54,12 @@ export default function OperationsOverviewPage() {
         ['REQUESTED', 'IN_REVIEW', 'TECHNICIAN_ASSIGNED'].includes(c.status)
       ).length;
 
-      const totalEscrowPaise = bookings
+      const totalEscrowInr = bookings
         .filter((b: any) => ['CONFIRMED', 'ASSIGNED', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS'].includes(b.status))
         .reduce((sum: number, b: any) => sum + (Number(b.total_amount) || 0), 0);
 
-      const escrowFormatted = totalEscrowPaise > 0 
-        ? `₹${(totalEscrowPaise / 100).toLocaleString('en-IN')}` 
+      const escrowFormatted = totalEscrowInr > 0
+        ? `₹${totalEscrowInr.toLocaleString('en-IN')}`
         : '₹0';
 
       const totalInstant = bookings.filter((b: any) => b.is_instant).length;
