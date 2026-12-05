@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ShieldCheck, ArrowRight, AlertCircle, Loader2, Navigation } from 'lucide-react';
 
 export default function ProfessionalRegisterPage() {
@@ -105,26 +104,19 @@ export default function ProfessionalRegisterPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-white flex flex-col font-sans">
-      {/* Partner Header */}
-      <header className="px-6 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900/90 backdrop-blur-md z-50">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="relative w-8 h-8 rounded-full overflow-hidden shadow-sm border border-slate-700 flex-shrink-0">
-            <Image src="/logo.jpg" alt="Yetzo" fill className="object-cover" priority />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-heading font-black text-lg tracking-tight text-white uppercase">Yetzo Partner</span>
-            <span className="text-[9px] text-blue-400 font-bold uppercase tracking-wider">Service Fleet Network</span>
-          </div>
-        </Link>
+      <div className="max-w-xl w-full mx-auto px-4 sm:px-6 pt-8 flex items-center justify-between text-xs">
+        <span className="font-heading font-bold uppercase tracking-wider text-blue-400">
+          Yetzo Partner Portal
+        </span>
         <Link
           href="/professional/pro/login"
-          className="text-xs font-bold text-slate-300 hover:text-white transition"
+          className="font-bold text-slate-300 hover:text-white transition"
         >
           Existing Partner? <span className="text-blue-400 underline">Sign In</span>
         </Link>
-      </header>
+      </div>
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 py-10">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 py-8">
         <div className="w-full max-w-xl bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-sm space-y-6">
           
           {/* Headline & Earnings Highlight */}
@@ -152,8 +144,8 @@ export default function ProfessionalRegisterPage() {
                 <p className="text-sm font-black text-sky-400 mt-0.5">Weekly UPI</p>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-center">
-                <p className="text-[10px] uppercase font-bold text-slate-400">Insurance</p>
-                <p className="text-sm font-black text-amber-400 mt-0.5">₹5 Lakh</p>
+                <p className="text-[10px] uppercase font-bold text-slate-400">Commission</p>
+                <p className="text-sm font-black text-amber-400 mt-0.5">80% Split</p>
               </div>
             </div>
           </div>

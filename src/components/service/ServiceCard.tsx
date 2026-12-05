@@ -1,6 +1,9 @@
+'use client';
+
 import * as React from "react"
 import Link from "next/link"
 import { Star, Clock, Zap } from "lucide-react"
+import { resolveMediaUrl, getLocalFallbackImage } from "@/lib/media"
 
 interface ServiceCardProps {
   id: string
@@ -28,8 +31,12 @@ export function ServiceCard({
     <div className="bg-white rounded-[12px] border border-[#E2E8F0] shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-[2px] overflow-hidden flex flex-col h-full group">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
         <img 
-          src={image} 
+          src={resolveMediaUrl(image, getLocalFallbackImage(title))} 
           alt={title} 
+          onError={(e) => {
+            const fb = getLocalFallbackImage(title);
+            if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
+          }}
           className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
         />
       </div>

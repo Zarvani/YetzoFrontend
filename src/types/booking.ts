@@ -64,7 +64,8 @@ export interface BookingSlotItem {
   date: string;
   start_time: string;
   end_time: string;
-  available_capacity: number;
+  available_capacity?: number;
+  remaining_capacity?: number;
   status: 'OPEN' | 'FULL' | 'CLOSED';
 }
 
@@ -118,6 +119,7 @@ export interface Booking {
       phone?: string;
     };
     rating?: number;
+    total_jobs_completed?: number;
   } | null;
   created_at: string;
   updated_at?: string;

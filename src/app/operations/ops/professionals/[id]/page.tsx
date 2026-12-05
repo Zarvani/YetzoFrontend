@@ -154,28 +154,28 @@ function OpsProfessionalDetailContent() {
           <span className="text-[11px] font-bold text-slate-400 uppercase">Customer Rating</span>
           <div className="text-2xl font-black text-amber-600 flex items-center gap-1">
             <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
-            <span>{pro?.rating || '4.9'}</span>
+            <span>{pro?.rating ?? '0.0'}</span>
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
           <span className="text-[11px] font-bold text-slate-400 uppercase">Jobs Completed</span>
           <div className="text-2xl font-black text-slate-900">
-            {pro?.total_jobs_completed || 180}
+            {pro?.total_jobs_completed ?? 0}
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
           <span className="text-[11px] font-bold text-slate-400 uppercase">Acceptance Rate</span>
           <div className="text-2xl font-black text-blue-600">
-            96.4%
+            {pro?.acceptance_rate != null ? `${pro.acceptance_rate}%` : '—'}
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase">Yetzo Bodycam SLA</span>
+          <span className="text-[11px] font-bold text-slate-400 uppercase">Availability Status</span>
           <div className="text-2xl font-black text-purple-600">
-            100%
+            {pro?.is_available ? 'Online' : 'Offline'}
           </div>
         </div>
       </div>

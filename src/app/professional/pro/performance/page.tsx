@@ -61,41 +61,41 @@ export default function ProfessionalPerformancePage() {
               <span className="text-[10px] font-bold text-slate-400 uppercase">Customer Rating</span>
               <div className="text-2xl font-black text-amber-600 flex items-center gap-1">
                 <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
-                <span>{pro?.rating || '4.92'}</span>
+                <span>{pro?.rating ?? '0.0'}</span>
               </div>
-              <p className="text-[11px] text-slate-500">Top 3% of technicians in cluster</p>
+              <p className="text-[11px] text-slate-500">Based on completed customer ratings</p>
             </div>
 
             <div className="p-4 bg-slate-50 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">15m Arrival SLA</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase">Jobs Completed</span>
               <div className="text-2xl font-black text-blue-600">
-                98.4%
+                {pro?.total_jobs_completed ?? 0}
               </div>
-              <p className="text-[11px] text-slate-500">Average ETA: 12.2 mins</p>
+              <p className="text-[11px] text-slate-500">Lifetime verified visits</p>
             </div>
 
             <div className="p-4 bg-slate-50 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">Job Acceptance</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase">Acceptance Rate</span>
               <div className="text-2xl font-black text-slate-900">
-                97.1%
+                {pro?.acceptance_rate != null ? `${pro.acceptance_rate}%` : '—'}
               </div>
-              <p className="text-[11px] text-slate-500">Accepted within 30 seconds</p>
+              <p className="text-[11px] text-slate-500">Live dispatch responsiveness</p>
             </div>
 
             <div className="p-4 bg-slate-50 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">Yetzo Cam Compliance</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase">KYC Compliance</span>
               <div className="text-2xl font-black text-purple-600">
-                100%
+                {pro?.kyc_status || (loading ? '...' : 'PENDING')}
               </div>
-              <p className="text-[11px] text-slate-500">Zero protocol infractions</p>
+              <p className="text-[11px] text-slate-500">Account verification state</p>
             </div>
           </div>
 
           {/* Weekly Incentive Eligibility */}
           <div className="p-4 bg-gradient-to-r from-blue-500 to-teal-600 text-white rounded-2xl shadow space-y-2">
             <div className="flex justify-between items-center">
-              <span className="font-bold text-xs uppercase tracking-wider">Weekly Excellence Bonus</span>
-              <span className="text-sm font-black bg-white/20 px-2.5 py-0.5 rounded-full">₹3,000 Extra</span>
+              <span className="font-bold text-xs uppercase tracking-wider">Partner Tier Status</span>
+              <span className="text-sm font-black bg-white/20 px-2.5 py-0.5 rounded-full">{pro?.tier || 'Standard'}</span>
             </div>
             <p className="text-xs text-white/90">
               Complete 25 5-star jobs this week to claim your direct bank bonus. You are currently at 19/25.

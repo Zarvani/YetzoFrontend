@@ -6,7 +6,7 @@ import {
   Zap, Clock, Radio, Users, CheckCircle2, AlertTriangle, 
   MapPin, Shield, RefreshCw, ChevronRight, UserCheck, Play 
 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function OperationsDispatchBoard() {
   const [bookings, setBookings] = useState<any[]>([]);
@@ -31,8 +31,8 @@ export default function OperationsDispatchBoard() {
         apiClient('professionals/').catch(() => ({ data: [] })),
       ]);
 
-      const bList = bookingsRes?.data || (Array.isArray(bookingsRes) ? bookingsRes : []);
-      const pList = prosRes?.data || (Array.isArray(prosRes) ? prosRes : []);
+      const bList = extractList(bookingsRes);
+      const pList = extractList(prosRes);
 
       setBookings(bList);
       setProfessionals(pList);
@@ -293,7 +293,7 @@ export default function OperationsDispatchBoard() {
                 <option value="">-- Choose Candidate --</option>
                 {professionals.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.user?.first_name || 'Pro'} ({p.user?.phone || 'No phone'}) - ★{p.rating || '4.9'}
+                    {p.user?.first_name || 'Pro'} ({p.user?.phone || 'No phone'}) - ★{p.rating ?? '0.0'}
                   </option>
                 ))}
               </select>

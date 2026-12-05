@@ -87,7 +87,7 @@ export function BookingSummary({ bookingData }: BookingSummaryProps) {
       <div className="bg-slate-50 rounded-sm p-3 flex gap-2.5 items-start border border-slate-200 text-xs">
         <ShieldCheck className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
         <p className="text-[11px] text-slate-600 leading-relaxed">
-          Includes <strong className="text-slate-900">₹10,000 damage protection</strong> & free partner replacement if not satisfied.
+          Includes <strong className="text-slate-900">30-day service warranty</strong> &amp; free partner replacement if not satisfied.
         </p>
       </div>
     </div>

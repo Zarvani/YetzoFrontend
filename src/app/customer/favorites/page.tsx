@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Heart, ArrowRight } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function CustomerFavoritesPage() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function CustomerFavoritesPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('services/');
-      const list = res?.data || (Array.isArray(res) ? res : []);
+      const list = extractList(res);
       // Display first 4 active services as saved favorites
       setFavorites(list.slice(0, 4));
     } catch (e) {

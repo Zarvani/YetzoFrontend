@@ -9,6 +9,7 @@ import {
 import { apiClient } from '@/lib/apiClient';
 import { useBookingStore } from '@/store/useBookingStore';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { resolveMediaUrl, getLocalFallbackImage } from '@/lib/media';
 
 function ServiceDetailContent() {
   const router = useRouter();
@@ -176,15 +177,16 @@ function ServiceDetailContent() {
 
           <div className="w-full rounded-sm overflow-hidden border border-slate-200 bg-slate-900 text-white relative shadow-sm">
             <div className="h-64 sm:h-80 w-full relative">
-              {data.image_url ? (
-                <img
-                  src={data.image_url}
-                  alt={data.name}
-                  className="w-full h-full object-cover opacity-60"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 opacity-80" />
-              )}
+              <img
+                src={resolveMediaUrl(data.image_url, data.category?.image_url || getLocalFallbackImage(data.category?.slug || data.name))}
+                alt={data.name}
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  const fb = getLocalFallbackImage(data.category?.slug || data.name);
+                  if (!target.src.endsWith(fb)) target.src = fb;
+                }}
+                className="w-full h-full object-cover opacity-65"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
 
               <div className="absolute bottom-0 left-0 w-full p-6 sm:p-8 space-y-3">
@@ -267,7 +269,7 @@ function ServiceDetailContent() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold font-heading text-slate-900 uppercase">
-                  {data.warranty_days > 0 ? `${data.warranty_days}-Day Warranty` : '₹10,000 Damage Cover'}
+                  {data.warranty_days > 0 ? `${data.warranty_days}-Day Warranty` : 'Verified Quality SLA'}
                 </h4>
                 <p className="text-[11px] text-slate-500">Service warranty included</p>
               </div>
@@ -394,7 +396,7 @@ function ServiceDetailContent() {
 
             <div className="bg-blue-50 border border-blue-200 rounded-sm p-3 text-xs text-blue-900 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
-              <span>Includes express dispatch with ₹10,000 property protection warranty.</span>
+              <span>Includes express dispatch with 30-day rework guarantee.</span>
             </div>
 
             <button

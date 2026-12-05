@@ -12,6 +12,7 @@ export default function ProfessionalPayoutsPage() {
   const [balance, setBalance] = useState<number>(0);
   const [upiId, setUpiId] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [payouts, setPayouts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [withdrawing, setWithdrawing] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -20,12 +21,15 @@ export default function ProfessionalPayoutsPage() {
   const fetchWallet = async () => {
     try {
       setLoading(true);
-      const [walletRes, userRes]: any = await Promise.all([
+      const [walletRes, userRes, payoutsRes]: any = await Promise.all([
         apiClient('payments/wallet/').catch(() => null),
         apiClient('auth/me/').catch(() => null),
+        apiClient('finance/payouts/').catch(() => []),
       ]);
       const walletData = walletRes?.data || walletRes;
       const userData = userRes?.data?.user || userRes?.data || userRes;
+      const payoutList = Array.isArray(payoutsRes) ? payoutsRes : payoutsRes?.results || payoutsRes?.data || [];
+      setPayouts(payoutList);
       if (walletData?.balance !== undefined) {
         setBalance(Number(walletData.balance));
       }
@@ -168,6 +172,25 @@ export default function ProfessionalPayoutsPage() {
               )}
             </button>
           </form>
+
+          {payouts.length > 0 && (
+            <div className="pt-4 border-t border-slate-100 space-y-2.5">
+              <h2 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Recent Payout Requests</h2>
+              <div className="space-y-2">
+                {payouts.slice(0, 5).map((p: any) => (
+                  <div key={p.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                      <p className="font-bold text-slate-900">₹{Number(p.amount || 0).toLocaleString()}</p>
+                      <p className="text-[11px] text-slate-500 font-mono">{p.payout_reference || 'UPI Settlement'}</p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      {p.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -15,7 +15,7 @@ interface QuestionOption {
 interface Question {
   id: string;
   question_text: string;
-  question_type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TEXT' | 'BOOLEAN';
+  question_type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TEXT' | 'BOOLEAN' | 'RADIO' | 'CHECKBOX' | 'DROPDOWN' | 'NUMBER' | 'YES_NO';
   is_required?: boolean;
   options?: QuestionOption[];
 }
@@ -137,9 +137,9 @@ function QuestionsContent() {
                     {q.question_text} {q.is_required && <span className="text-rose-500">*</span>}
                   </label>
 
-                  {q.question_type === 'TEXT' && (
+                  {(q.question_type === 'TEXT' || q.question_type === 'NUMBER') && (
                     <input
-                      type="text"
+                      type={q.question_type === 'NUMBER' ? 'number' : 'text'}
                       value={answers[q.id] || ''}
                       onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
                       placeholder="Type your response..."
@@ -147,7 +147,7 @@ function QuestionsContent() {
                     />
                   )}
 
-                  {q.question_type === 'BOOLEAN' && (
+                  {(q.question_type === 'BOOLEAN' || q.question_type === 'YES_NO') && (
                     <div className="flex gap-3">
                       {['Yes', 'No'].map((val) => (
                         <button
@@ -166,10 +166,10 @@ function QuestionsContent() {
                     </div>
                   )}
 
-                  {(q.question_type === 'SINGLE_CHOICE' || q.question_type === 'MULTIPLE_CHOICE') && (
+                  {(q.question_type === 'SINGLE_CHOICE' || q.question_type === 'MULTIPLE_CHOICE' || q.question_type === 'RADIO' || q.question_type === 'CHECKBOX' || q.question_type === 'DROPDOWN') && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.options?.map((opt) => {
-                        const isMulti = q.question_type === 'MULTIPLE_CHOICE';
+                        const isMulti = q.question_type === 'MULTIPLE_CHOICE' || q.question_type === 'CHECKBOX';
                         const isSelected = isMulti
                           ? (answers[q.id] || []).includes(opt.id)
                           : answers[q.id] === opt.id;

@@ -9,7 +9,8 @@ import { apiClient } from '@/lib/apiClient';
 interface NotificationItem {
   id: string;
   title: string;
-  message: string;
+  body?: string;
+  message?: string;
   created_at: string;
   is_read: boolean;
   notification_type?: string;
@@ -98,7 +99,7 @@ export default function ProfessionalNotificationsPage() {
                         <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">{n.message}</p>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">{n.body || n.message}</p>
                     <span className="text-[10px] text-slate-400 block mt-1">
                       {new Date(n.created_at).toLocaleString()}
                     </span>

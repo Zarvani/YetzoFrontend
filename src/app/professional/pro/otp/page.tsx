@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, AlertCircle, ArrowRight, Loader2, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 
 function ProOtpContent() {
   const router = useRouter();
@@ -47,6 +47,8 @@ function ProOtpContent() {
         body: JSON.stringify({
           phone_number: formattedPhone,
           otp,
+          account_type: 'PROFESSIONAL',
+          portal: 'PARTNER',
         }),
       });
 
@@ -97,20 +99,10 @@ function ProOtpContent() {
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-white flex flex-col font-body">
-      <header className="px-6 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-[#0B0F19]/90 backdrop-blur-md z-50">
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 bg-[#2563EB] rounded-sm flex items-center justify-center text-white">
-            <Zap className="w-4 h-4 fill-white" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-heading font-[300] tracking-[0.16em] text-lg text-white uppercase">
-              YETZO PARTNER
-            </span>
-            <span className="text-[9px] uppercase tracking-widest text-[#2563EB] font-bold -mt-1">
-              PRO FLEET ACCESS
-            </span>
-          </div>
-        </Link>
+      <div className="max-w-md w-full mx-auto px-6 pt-8 flex items-center justify-between text-xs">
+        <span className="font-heading font-bold uppercase tracking-wider text-[#38BDF8]">
+          Pro Fleet Verification
+        </span>
         <Link
           href="/professional/pro/login"
           className="text-xs font-heading font-medium text-slate-400 hover:text-white flex items-center gap-1 transition"
@@ -118,7 +110,7 @@ function ProOtpContent() {
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Change Phone</span>
         </Link>
-      </header>
+      </div>
 
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md bg-[#111827] border border-slate-800 rounded-sm p-6 sm:p-8 shadow-2xl backdrop-blur-sm space-y-6">

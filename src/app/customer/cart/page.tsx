@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
 import { motion } from 'framer-motion';
+import { resolveMediaUrl, getLocalFallbackImage } from '@/lib/media';
 
 export default function CartPage() {
   const router = useRouter();
@@ -99,19 +100,27 @@ export default function CartPage() {
       </div>
 
       <main className="max-w-2xl mx-auto p-4 md:p-8 space-y-6">
-        {cart.items.map((item: any) => (
+        {cart.items.map((item: any) => {
+          const srv = item.service_details || item.service || {};
+          const varObj = item.variant_details || item.variant;
+          const srvName = srv.name || 'Home Service';
+          return (
           <motion.div initial={{opacity:0, y:10}} animate={{opacity:1, y:0}} key={item.id} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
             <div className="flex gap-4">
               <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
-                {item.service?.image_url ? (
-                  <img src={item.service.image_url} alt={item.service.name} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="w-full h-full flex items-center justify-center text-3xl">🔧</span>
-                )}
+                <img
+                  src={resolveMediaUrl(srv.image_url, srv.category?.image_url || getLocalFallbackImage(srvName))}
+                  alt={srvName}
+                  onError={(e) => {
+                    const fb = getLocalFallbackImage(srvName);
+                    if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
+                  }}
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div className="flex-1">
-                <h3 className="font-bold text-slate-900 text-lg mb-1">{item.service?.name}</h3>
-                {item.variant && <p className="text-xs text-blue-600 font-bold mb-1">{item.variant.name}</p>}
+                <h3 className="font-bold text-slate-900 text-lg mb-1">{srvName}</h3>
+                {varObj && <p className="text-xs text-blue-600 font-bold mb-1">{varObj.name}</p>}
                 <p className="text-slate-900 font-black mb-2">₹{Number(item.unit_price || 0).toLocaleString('en-IN')}</p>
                 
                 {item.addons?.length > 0 && (
@@ -136,7 +145,8 @@ export default function CartPage() {
               </div>
             </div>
           </motion.div>
-        ))}
+          );
+        })}
 
         {/* Coupons */}
         <motion.div initial={{opacity:0, y:10}} animate={{opacity:1, y:0}} transition={{delay: 0.1}} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-blue-300">

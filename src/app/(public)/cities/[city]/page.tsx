@@ -3,10 +3,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { 
-  MapPin, Zap, ShieldCheck, Award, Star, ArrowRight 
+  MapPin, Zap, ShieldCheck, Award 
 } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { apiClient } from '@/lib/apiClient';
+import { ServiceCatalogCard } from '@/components/service/ServiceCatalogCard';
 
 interface PageProps {
   params: Promise<{ city: string }>;
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const title = `Instant House Help & Home Services in ${city.name} | Yetzo`;
-  const description = `Book background-verified home services across ${city.name}, ${city.state}. 15-minute express dispatch with ₹10,000 property protection warranty.`;
+  const description = `Book background-verified home services across ${city.name}, ${city.state}. 15-minute express dispatch with 30-day service warranty.`;
 
   return {
     title,
@@ -137,7 +138,7 @@ export default async function CityDetailPage({ params }: PageProps) {
             </span>
             <span className="flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-amber-400" />
-              ₹10,000 Property Damage Protection
+              30-Day Rework Guarantee
             </span>
           </div>
         </div>
@@ -154,50 +155,10 @@ export default async function CityDetailPage({ params }: PageProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {services.map((srv: any) => {
-            const price = srv.starting_price || srv.pricing_rules?.[0]?.base_price || 299;
-            return (
-              <Link 
-                key={srv.id} 
-                href={`/service/${srv.slug}`}
-                className="bg-white border border-slate-200 rounded-sm p-5 hover:border-blue-400 hover:shadow-sm transition group flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm uppercase tracking-wider font-heading">
-                      {srv.supports_instant ? '15-Min Arrival' : 'Scheduled'}
-                    </span>
-                    {srv.rating && (
-                      <span className="text-xs font-semibold text-amber-600 flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                        {srv.rating}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-base font-bold font-heading text-slate-900 group-hover:text-[#2563EB] transition">
-                    {srv.name}
-                  </h3>
-
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {srv.description}
-                  </p>
-                </div>
-
-                <div className="border-t border-slate-100 pt-4 mt-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-heading">Starts at</span>
-                    <p className="text-base font-bold font-heading text-slate-900">₹{price}</p>
-                  </div>
-                  <span className="text-xs font-bold font-heading text-[#2563EB] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Book Now</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {services.map((srv: any) => (
+            <ServiceCatalogCard key={srv.id} service={srv} />
+          ))}
         </div>
       </main>
     </div>

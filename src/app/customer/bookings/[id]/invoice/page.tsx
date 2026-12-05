@@ -12,6 +12,7 @@ function BookingInvoiceContent() {
   const bookingId = params.id as string;
 
   const [booking, setBooking] = useState<any>(null);
+  const [invoiceRecord, setInvoiceRecord] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,8 +22,14 @@ function BookingInvoiceContent() {
   const fetchBooking = async () => {
     try {
       setLoading(true);
-      const res: any = await apiClient(`bookings/${bookingId}/`);
+      const [res, invRes]: any = await Promise.all([
+        apiClient(`bookings/${bookingId}/`),
+        apiClient(`finance/invoices/by-booking/${bookingId}/`).catch(() => null),
+      ]);
       setBooking(res?.data || res);
+      if (invRes?.data || invRes?.id) {
+        setInvoiceRecord(invRes?.data || invRes);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -54,13 +61,13 @@ function BookingInvoiceContent() {
     );
   }
 
-  const subtotal = booking.base_price || 499;
-  const discount = booking.discount || 0;
-  const taxes = booking.taxes || Math.round((subtotal - discount) * 0.18);
+  const subtotal = Number(invoiceRecord?.subtotal ?? booking.base_price ?? 0);
+  const discount = Number(invoiceRecord?.discount ?? booking.discount ?? 0);
+  const taxes = Number(invoiceRecord?.tax ?? booking.taxes ?? Math.round((subtotal - discount) * 0.18));
   const cgst = Math.round(taxes / 2);
   const sgst = Math.round(taxes / 2);
-  const platformFee = booking.platform_fee || 49;
-  const total = booking.total_amount || (subtotal - discount + taxes + platformFee);
+  const platformFee = Number(invoiceRecord?.platform_fee ?? booking.platform_fee ?? 0);
+  const total = Number(invoiceRecord?.total ?? booking.total_amount ?? (subtotal - discount + taxes + platformFee));
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-8 px-4 sm:px-6 print:p-0 print:bg-white">

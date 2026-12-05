@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function SupportPage() {
   const router = useRouter();
@@ -15,8 +15,8 @@ export default function SupportPage() {
   const fetchTickets = async () => {
     try {
       const res: any = await apiClient('support/tickets/');
-      setTickets(res?.data || res || []);
-    } catch (e) {
+      setTickets(extractList(res));
+    } catch {
       setTickets([]);
     } finally {
       setLoading(false);
@@ -46,12 +46,12 @@ export default function SupportPage() {
       <main className="px-4 py-6 space-y-6">
         {/* Help Actions */}
         <div className="grid grid-cols-2 gap-3">
-          <button className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2 items-center text-center">
+          <a href="tel:18009389643" className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2 items-center text-center hover:border-blue-300 transition">
             <span className="text-3xl">📞</span>
             <span className="font-bold text-sm text-slate-900">Call Us</span>
             <span className="text-xs text-slate-500">24/7 Support</span>
-          </button>
-          <button className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2 items-center text-center">
+          </a>
+          <button type="button" onClick={() => router.push('/customer/support/chat')} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-2 items-center text-center hover:border-blue-300 transition">
             <span className="text-3xl">💬</span>
             <span className="font-bold text-sm text-slate-900">Chat</span>
             <span className="text-xs text-slate-500">Typically 5 mins</span>
@@ -62,7 +62,7 @@ export default function SupportPage() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-black text-slate-900">My Support Tickets</h2>
-            <button className="text-blue-600 text-sm font-bold bg-blue-50 px-3 py-1.5 rounded-lg">+ New Ticket</button>
+            <button type="button" onClick={() => router.push('/customer/support/tickets')} className="text-blue-600 text-sm font-bold bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition">+ New Ticket</button>
           </div>
 
           {loading ? (
@@ -86,7 +86,7 @@ export default function SupportPage() {
           ) : (
             <div className="space-y-3">
               {tickets.map(t => (
-                <div key={t.id} className="bg-white p-4 rounded-2xl border border-slate-200 cursor-pointer hover:border-blue-200 transition-colors shadow-sm">
+                <div key={t.id} onClick={() => router.push(`/customer/support/tickets/${t.id}`)} className="bg-white p-4 rounded-2xl border border-slate-200 cursor-pointer hover:border-blue-200 transition-colors shadow-sm">
                   <div className="flex justify-between items-start mb-2">
                     <div>
                       <span className="text-xs font-black text-slate-400 block mb-0.5">{t.ticket_number}</span>

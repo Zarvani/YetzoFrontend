@@ -33,7 +33,7 @@ function TicketDetailPageContent() {
       ]);
 
       setTicket(ticketRes?.data || ticketRes);
-      const mList = msgsRes?.data || (Array.isArray(msgsRes) ? msgsRes : []);
+      const mList = msgsRes?.results || msgsRes?.data || (Array.isArray(msgsRes) ? msgsRes : []);
       setMessages(mList);
     } catch (e) {
       console.warn('Ticket detail fetch error:', e);
@@ -50,7 +50,7 @@ function TicketDetailPageContent() {
       setSending(true);
       await apiClient(`support/tickets/${ticketId}/messages/`, {
         method: 'POST',
-        body: { message: replyText.trim() },
+        body: { message_text: replyText.trim() },
       });
       setReplyText('');
       fetchTicketAndMessages();

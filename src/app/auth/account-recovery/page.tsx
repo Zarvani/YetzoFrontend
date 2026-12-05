@@ -30,10 +30,12 @@ export default function AccountRecoveryPage() {
       setError(null);
 
       // Submit through public support or auth endpoint
-      await fetch('/api/proxy/v1/support/tickets/', {
+      await fetch('/api/proxy/v1/support/public-contact/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          email,
+          phone: alternatePhone,
           subject: `[ACCOUNT RECOVERY] Lost SIM / Number Change Request - ${email}`,
           priority: 'CRITICAL',
           description: `Account Recovery Request Details:\n- Registered Email: ${email}\n- Lost / Compromised Phone: ${lostPhone}\n- New Working Contact: ${alternatePhone}\n- Last Booking Reference: ${lastBookingRef}\n- Details: ${details}`,

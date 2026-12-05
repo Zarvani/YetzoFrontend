@@ -40,7 +40,7 @@ export default function ProfessionalKycPage() {
             phone: emergencyContactPhone,
           },
         },
-      }).catch(() => null);
+      });
 
       setSubmitted(true);
       setTimeout(() => {

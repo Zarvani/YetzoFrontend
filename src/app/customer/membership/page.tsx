@@ -4,10 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { 
-  Crown, Check, ShieldCheck, Zap, Tag, Clock, 
+  Crown, Check, CheckCircle2, ShieldCheck, Zap, Tag, Clock, 
   Sparkles, ArrowRight, Star, HeartHandshake, AlertCircle 
 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function CustomerMembershipPage() {
   const router = useRouter();
@@ -15,6 +15,7 @@ export default function CustomerMembershipPage() {
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [subscribing, setSubscribing] = useState(false);
+  const [subscribedMsg, setSubscribedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function CustomerMembershipPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('admin-core/memberships/');
-      const list = res?.data || (Array.isArray(res) ? res : []);
+      const list: any[] = extractList(res);
       setPlans(list);
       if (list.length > 0) {
         setSelectedPlanId(list[0].id);
@@ -43,8 +44,11 @@ export default function CustomerMembershipPage() {
     try {
       setSubscribing(true);
       setError(null);
-      // Calls payment initiation or checkout for membership
-      router.push(`/customer/booking/payment?amount=299&subtotal=299&discount=0&isMembership=true&planId=${selectedPlanId}`);
+      setSubscribedMsg(null);
+      await apiClient(`admin-core/memberships/${selectedPlanId}/subscribe/`, {
+        method: 'POST',
+      });
+      setSubscribedMsg('Yetzo Club membership activated! Discounts are now active at checkout.');
     } catch (e: any) {
       setError(e?.message || 'Subscription initialization failed');
     } finally {
@@ -75,6 +79,13 @@ export default function CustomerMembershipPage() {
             </p>
           </div>
         </div>
+
+        {subscribedMsg && (
+          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{subscribedMsg}</span>
+          </div>
+        )}
 
         {error && (
           <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">

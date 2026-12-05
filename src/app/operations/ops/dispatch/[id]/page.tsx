@@ -203,7 +203,7 @@ function OpsDispatchDetailContent() {
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5">
-                          Phone: <span className="font-mono">{pro.user?.phone || 'Verified'}</span> • Rating: ★ {pro.rating || '4.9'}
+                          Phone: <span className="font-mono">{pro.user?.phone || 'Verified'}</span> • Rating: ★ {pro.rating ?? '0.0'}
                         </div>
                       </div>
                     </div>

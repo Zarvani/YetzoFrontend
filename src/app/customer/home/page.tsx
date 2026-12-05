@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
+import { resolveMediaUrl, getLocalFallbackImage } from '@/lib/media';
 
 export default function CustomerHomePage() {
   const router = useRouter();
@@ -45,7 +46,7 @@ export default function CustomerHomePage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-24">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
+      <div className="flex flex-col pb-4 border-b border-slate-200 mb-6 px-4 pt-4 bg-white">
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-slate-500 font-medium text-sm">Good morning 👋</p>
@@ -75,7 +76,16 @@ export default function CustomerHomePage() {
           <div className="relative overflow-hidden rounded-3xl aspect-[16/6] bg-slate-200">
             {banners.map((b: any, i: number) => (
               <div key={b.id || i} className={`absolute inset-0 transition-opacity duration-700 ${i === bannerIdx ? 'opacity-100' : 'opacity-0'}`}>
-                <img src={b.image_url} alt={b.title} className="w-full h-full object-cover" />
+                <img
+                  src={resolveMediaUrl(b.image_url, '/images/banner-ac.jpg')}
+                  alt={b.title || 'Yetzo Banner'}
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith('/images/banner-ac.jpg')) {
+                      e.currentTarget.src = '/images/banner-ac.jpg';
+                    }
+                  }}
+                  className="w-full h-full object-cover"
+                />
                 {b.cta_text && (
                   <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent flex items-end p-5">
                     <div>
@@ -98,19 +108,23 @@ export default function CustomerHomePage() {
         )}
 
         {/* Active booking banner */}
-        {bookings.filter((b: any) => ['IN_PROGRESS','ON_THE_WAY','ASSIGNED','ARRIVED'].includes(b.status)).length > 0 && (
-          <div onClick={() => router.push(`/customer/bookings/${bookings[0].id}`)} className="bg-blue-600 p-4 rounded-2xl flex items-center gap-4 cursor-pointer shadow-lg shadow-blue-600/30">
-            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        {(() => {
+          const activeBooking = bookings.find((b: any) => ['IN_PROGRESS', 'ON_THE_WAY', 'ASSIGNED', 'ARRIVED'].includes(b.status));
+          if (!activeBooking) return null;
+          return (
+            <div onClick={() => router.push(`/customer/bookings/${activeBooking.id}`)} className="bg-blue-600 p-4 rounded-2xl flex items-center gap-4 cursor-pointer shadow-lg shadow-blue-600/30">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <div className="flex-1">
+                <p className="text-blue-100 font-bold text-xs">Active Job</p>
+                <p className="text-white font-black">{activeBooking.service_name || activeBooking.service?.name || 'Service in progress'}</p>
+                <p className="text-blue-200 text-xs font-medium mt-0.5 capitalize">{activeBooking.status?.replace(/_/g, ' ').toLowerCase()}</p>
+              </div>
+              <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>
             </div>
-            <div className="flex-1">
-              <p className="text-blue-100 font-bold text-xs">Active Job</p>
-              <p className="text-white font-black">{bookings[0]?.service?.name || 'Service in progress'}</p>
-              <p className="text-blue-200 text-xs font-medium mt-0.5 capitalize">{bookings[0]?.status?.replace(/_/g,' ').toLowerCase()}</p>
-            </div>
-            <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Categories */}
         <div>
@@ -127,7 +141,15 @@ export default function CustomerHomePage() {
               {categories.map((cat: any) => (
                 <button key={cat.id} onClick={() => router.push(`/services?category=${cat.slug}`)} className="flex flex-col items-center gap-2 group">
                   <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center overflow-hidden group-hover:bg-blue-100 transition-colors border border-blue-100">
-                    {cat.image_url ? <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover rounded-2xl"/> : <span className="text-2xl">{cat.icon_name || '🔧'}</span>}
+                    <img
+                      src={resolveMediaUrl(cat.image_url, getLocalFallbackImage(cat.slug || cat.name))}
+                      alt={cat.name}
+                      onError={(e) => {
+                        const fb = getLocalFallbackImage(cat.slug || cat.name);
+                        if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
+                      }}
+                      className="w-full h-full object-cover rounded-2xl"
+                    />
                   </div>
                   <p className="text-xs font-bold text-slate-700 text-center leading-tight line-clamp-2">{cat.name}</p>
                 </button>
@@ -151,37 +173,34 @@ export default function CustomerHomePage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {bookings.map((b: any) => (
+              {bookings.map((b: any) => {
+                const srvName = b.service_name || b.service?.name || 'Service';
+                const srvImg = b.service_image_url || b.service?.image_url;
+                return (
                 <div key={b.id} onClick={() => router.push(`/customer/bookings/${b.id}`)} className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-4 cursor-pointer hover:border-blue-200 transition-colors">
-                  <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
-                    {b.service?.image_url ? <img src={b.service.image_url} alt="" className="w-full h-full object-cover rounded-xl"/> : <span className="text-xl">🔧</span>}
+                  <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={resolveMediaUrl(srvImg, getLocalFallbackImage(srvName))}
+                      alt={srvName}
+                      onError={(e) => {
+                        const fb = getLocalFallbackImage(srvName);
+                        if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
+                      }}
+                      className="w-full h-full object-cover rounded-xl"
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-black text-slate-900 truncate">{b.service?.name || 'Service'}</p>
+                    <p className="font-black text-slate-900 truncate">{srvName}</p>
                     <p className="text-slate-500 text-xs font-medium">{b.booking_reference} · ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}</p>
                   </div>
                   <span className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${statusColor[b.status] || 'bg-slate-100 text-slate-600'}`}>{b.status?.replace(/_/g,' ')}</span>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       </main>
-
-      {/* Bottom Nav */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex z-50">
-        {[
-          { label:'Home', icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', path:'/customer/home', active:true },
-          { label:'Bookings', icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2', path:'/customer/bookings', active:false },
-          { label:'Cart', icon:'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z', path:'/customer/cart', active:false },
-          { label:'Profile', icon:'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z', path:'/customer/profile', active:false },
-        ].map(n => (
-          <button key={n.label} onClick={() => router.push(n.path)} className={`flex-1 flex flex-col items-center py-3 gap-1 ${n.active ? 'text-blue-600' : 'text-slate-400'}`}>
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={n.icon}/></svg>
-            <span className="text-xs font-bold">{n.label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

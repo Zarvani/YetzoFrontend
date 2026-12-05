@@ -4,22 +4,21 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Calendar, ArrowLeft, Clock, MapPin, ChevronLeft, ChevronRight, Eye, Loader2 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function ProfessionalCalendarPage() {
   const router = useRouter();
 
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState('2026-10-27');
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
 
   useEffect(() => {
     const fetchBookings = async () => {
       try {
         setLoading(true);
         const res: any = await apiClient('bookings/');
-        const list = Array.isArray(res) ? res : res?.results || [];
-        setBookings(list);
+        setBookings(extractList(res));
       } catch (err) {
         console.warn('Calendar bookings error:', err);
       } finally {

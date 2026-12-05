@@ -19,7 +19,7 @@ export default function HowItWorksPage() {
   const guarantees = [
     { icon: <RefreshCw className="w-8 h-8 text-[#2563EB] mx-auto" />, title: '30-Day Free Rework', desc: 'Complimentary redo within 30 days if you aren\'t completely satisfied.' },
     { icon: <CircleDollarSign className="w-8 h-8 text-[#2563EB] mx-auto" />, title: 'Transparent Pricing', desc: 'Standardized rate card with zero surge or hidden visit charges.' },
-    { icon: <ShieldCheck className="w-8 h-8 text-[#2563EB] mx-auto" />, title: '₹10,000 Insurance', desc: 'Every booking includes complimentary property damage protection.' },
+    { icon: <ShieldCheck className="w-8 h-8 text-[#2563EB] mx-auto" />, title: 'Verified Specialists', desc: '100% Aadhaar, background & SOP-certified service professionals.' },
     { icon: <Clock className="w-8 h-8 text-[#2563EB] mx-auto" />, title: '15-Minute SLA Guarantee', desc: 'Automated cluster dispatch ensures rapid arrival at your doorstep.' },
   ];
 

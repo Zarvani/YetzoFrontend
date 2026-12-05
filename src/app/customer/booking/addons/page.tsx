@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Check, ArrowRight, Wrench } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 import { useBookingStore } from '@/store/useBookingStore';
 
 function BookingAddonsPageContent() {
@@ -28,8 +28,8 @@ function BookingAddonsPageContent() {
         apiClient('services/').catch(() => ({ data: [] })),
       ]);
 
-      const pricingList = pricingRes?.data || (Array.isArray(pricingRes) ? pricingRes : []);
-      const servicesList = servicesRes?.data || (Array.isArray(servicesRes) ? servicesRes : []);
+      const pricingList = extractList<any>(pricingRes);
+      const servicesList = extractList<any>(servicesRes);
 
       // Extract all real addons from catalog
       const allAddons: any[] = [];
@@ -37,7 +37,7 @@ function BookingAddonsPageContent() {
         if (srv.addons && Array.isArray(srv.addons)) {
           srv.addons.forEach((ad: any) => {
             const pricing = pricingList.find((p: any) => p.addon === ad.id);
-            const price = pricing ? Number(pricing.price) : 299;
+            const price = pricing ? Number(pricing.price) : Number(ad.price ?? 0);
             allAddons.push({
               id: ad.id,
               name: ad.name,

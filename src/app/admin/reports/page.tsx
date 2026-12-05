@@ -51,11 +51,12 @@ export default function AdminReportsPage() {
     try {
       setDownloadingId(reportId);
       // Fetch live data from backend
-      const data: any = await apiClient('bookings/').catch(() => []);
+      const data: any = await apiClient('bookings/').catch(() => ({ data: [] }));
+      const rows = Array.isArray(data) ? data : data?.data || data?.results || [];
       const csvData =
         'data:text/csv;charset=utf-8,BookingRef,Customer,Service,Amount,Status,Date\n' +
-        (Array.isArray(data) ? data : data?.results || [])
-          .map((b: any) => `${b.booking_number || b.id},${b.customer?.first_name || 'Customer'},${b.items?.[0]?.service?.name || 'Service'},${b.total_amount},${b.status},${b.created_at}`)
+        rows
+          .map((b: any) => `${b.booking_number || b.booking_reference || b.id},${b.customer_name || b.customer?.first_name || 'Customer'},${b.service_name || b.items?.[0]?.service?.name || 'Service'},${b.total_amount},${b.status},${b.created_at}`)
           .join('\n');
 
       const encodedUri = encodeURI(csvData);

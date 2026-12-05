@@ -47,14 +47,17 @@ export default function AdminCouponsPage() {
 
     try {
       setCreating(true);
+      const nowIso = new Date().toISOString();
+      const expiryIso = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       await apiClient('admin-core/coupons/', {
         method: 'POST',
         body: {
           code: newCode.trim().toUpperCase(),
-          discount_type: newType,
+          discount_type: newType === 'FLAT' ? 'FIXED' : newType,
           discount_value: Number(newValue),
-          min_order_value: Number(newMinOrder),
-          description: newDesc,
+          min_order_amount: Number(newMinOrder),
+          valid_from: nowIso,
+          valid_until: expiryIso,
           is_active: true,
         },
       });

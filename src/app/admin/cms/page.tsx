@@ -66,13 +66,10 @@ export default function AdminCmsPage() {
       setSaving(true);
       const res: any = await apiClient('cms/banners/', {
         method: 'POST',
-        body: JSON.stringify(newBanner),
-      }).catch(() => null);
+        body: newBanner,
+      });
 
-      const created: BannerItem = res?.data || {
-        id: `bn-${Date.now()}`,
-        ...newBanner,
-      };
+      const created: BannerItem = res?.data || res;
 
       setBanners((prev) => [created, ...prev]);
       setShowModal(false);
@@ -84,17 +81,22 @@ export default function AdminCmsPage() {
       });
       setFeedback('Marketing banner published successfully to customer app & web.');
       setTimeout(() => setFeedback(null), 4000);
-    } catch {
-      setFeedback('Failed to publish banner');
+    } catch (e: any) {
+      setFeedback(e?.message || 'Failed to publish banner');
       setTimeout(() => setFeedback(null), 3000);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDeleteBanner = (id: string) => {
-    setBanners((prev) => prev.filter((b) => b.id !== id));
-    setFeedback('Banner decommissioned.');
+  const handleDeleteBanner = async (id: string) => {
+    try {
+      await apiClient(`cms/banners/${id}/`, { method: 'DELETE' });
+      setBanners((prev) => prev.filter((b) => b.id !== id));
+      setFeedback('Banner deleted successfully.');
+    } catch {
+      setFeedback('Failed to delete banner.');
+    }
     setTimeout(() => setFeedback(null), 3000);
   };
 

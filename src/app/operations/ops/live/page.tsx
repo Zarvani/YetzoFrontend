@@ -1,12 +1,48 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { LiveTrackingMap } from '@/components/tracking/LiveTrackingMap';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function OperationsLiveMapPage() {
-  const [selectedCity, setSelectedCity] = useState('Delhi NCR');
+  const [selectedCity, setSelectedCity] = useState('All Clusters');
+  const [cities, setCities] = useState<string[]>([]);
+  const [onlineProsCount, setOnlineProsCount] = useState(0);
+  const [activeJobsCount, setActiveJobsCount] = useState(0);
+  const [customerLoc, setCustomerLoc] = useState<{ lat: number; lng: number } | undefined>(undefined);
+  const [proLoc, setProLoc] = useState<{ lat: number; lng: number } | undefined>(undefined);
+
+  useEffect(() => {
+    Promise.all([
+      apiClient('professionals/').catch(() => []),
+      apiClient('bookings/').catch(() => []),
+      apiClient('locations/cities/').catch(() => []),
+    ]).then(([prosRes, bookingsRes, citiesRes]) => {
+      const pros = extractList<any>(prosRes);
+      const bookings = extractList<any>(bookingsRes);
+      const cityList = extractList<any>(citiesRes).map((c: any) => c.name).filter(Boolean);
+      setCities(cityList);
+
+      const onlinePros = pros.filter((p: any) => p.is_available);
+      setOnlineProsCount(onlinePros.length);
+      const activeBookings = bookings.filter((b: any) =>
+        ['PENDING', 'MATCHING', 'ASSIGNED', 'ACCEPTED', 'EN_ROUTE', 'IN_PROGRESS'].includes(String(b.status || '').toUpperCase())
+      );
+      setActiveJobsCount(activeBookings.length);
+
+      const locatedPro = onlinePros.find((p: any) => p.current_latitude && p.current_longitude)
+        || pros.find((p: any) => p.current_latitude && p.current_longitude);
+      if (locatedPro) {
+        setProLoc({ lat: Number(locatedPro.current_latitude), lng: Number(locatedPro.current_longitude) });
+      }
+      const locatedBooking = activeBookings.find((b: any) => b.address?.latitude && b.address?.longitude);
+      if (locatedBooking) {
+        setCustomerLoc({ lat: Number(locatedBooking.address.latitude), lng: Number(locatedBooking.address.longitude) });
+      }
+    });
+  }, []);
 
   return (
     <div className="h-screen flex flex-col bg-[#F8FAFC]">
@@ -37,9 +73,10 @@ export default function OperationsLiveMapPage() {
             onChange={(e) => setSelectedCity(e.target.value)}
             className="text-xs font-bold p-2 rounded-xl border border-slate-300 bg-white text-slate-800"
           >
-            <option value="Delhi NCR">Delhi NCR Micro-Cluster</option>
-            <option value="Bangalore">Bangalore South & Tech Parks</option>
-            <option value="Pune">Pune Cluster</option>
+            <option value="All Clusters">All Live Clusters</option>
+            {cities.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
           </select>
         </div>
       </header>
@@ -47,8 +84,8 @@ export default function OperationsLiveMapPage() {
       {/* Full-bleed Map */}
       <div className="flex-1 w-full relative">
         <LiveTrackingMap
-          customerLocation={{ lat: 28.5355, lng: 77.3910 }}
-          professionalLocation={{ lat: 28.5420, lng: 77.3970 }}
+          customerLocation={customerLoc}
+          professionalLocation={proLoc}
         />
 
         {/* Floating Cluster Legend */}
@@ -56,11 +93,11 @@ export default function OperationsLiveMapPage() {
           <span className="font-bold text-slate-900 block mb-1">Active Cluster Telemetry</span>
           <div className="flex items-center gap-2 text-slate-600">
             <span className="w-3 h-3 rounded-full bg-blue-600" />
-            <span>28 Pros Online & In Transit</span>
+            <span>{onlineProsCount} Pros Online &amp; Available</span>
           </div>
           <div className="flex items-center gap-2 text-slate-600">
             <span className="w-3 h-3 rounded-full bg-amber-500" />
-            <span>5 Instant 15m Jobs En Route</span>
+            <span>{activeJobsCount} Active Bookings In Flight</span>
           </div>
           <div className="flex items-center gap-2 text-slate-600">
             <span className="w-3 h-3 rounded-full bg-blue-600" />

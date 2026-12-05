@@ -77,10 +77,10 @@ function ProfessionalDetailPageContent() {
               <div className="flex items-center gap-3 mt-1.5 text-xs">
                 <span className="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                  {pro.rating || '4.9'}
+                  {pro.rating ?? '0.0'}
                 </span>
                 <span className="text-slate-600 font-medium">
-                  {pro.total_jobs_completed || 240}+ jobs completed
+                  {pro.total_jobs_completed ?? 0} jobs completed
                 </span>
               </div>
             </div>

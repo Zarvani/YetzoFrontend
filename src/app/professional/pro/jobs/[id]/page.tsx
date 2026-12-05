@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, MapPin, Navigation, Phone, CheckCircle2, Video, PlusCircle, AlertTriangle, Loader2 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, uploadMediaFile } from '@/lib/apiClient';
 
 function ProJobDetailContent() {
   const router = useRouter();
@@ -15,6 +15,7 @@ function ProJobDetailContent() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [otpInput, setOtpInput] = useState('');
+  const [afterPhotoFile, setAfterPhotoFile] = useState<File | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,16 +66,22 @@ function ProJobDetailContent() {
       setError('Please enter the 4-digit completion release OTP provided by the customer.');
       return;
     }
+    if (!afterPhotoFile) {
+      setError('Please upload an after-service completion proof photo.');
+      return;
+    }
 
     try {
       setActionLoading(true);
       setError(null);
+      const uploaded = await uploadMediaFile(afterPhotoFile, 'job-completion');
       await apiClient(`bookings/${jobId}/status/`, {
         method: 'PATCH',
-        body: { new_status: 'COMPLETED', end_otp: otpInput },
+        body: { new_status: 'COMPLETED', end_otp: otpInput, after_service_photo: uploaded.url },
       });
       setStatusMessage('Job completed! 80% escrow payout released to your wallet.');
       setOtpInput('');
+      setAfterPhotoFile(null);
       fetchJob();
     } catch (err: any) {
       setError(err?.message || 'Invalid completion release OTP.');
@@ -246,8 +253,18 @@ function ProJobDetailContent() {
                 <div>
                   <span className="font-bold text-slate-900 block">Complete Job & Release Payment</span>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Ask customer for their 4-digit completion OTP after customer inspects quality.
+                    Attach an after-service photo and ask the customer for their 4-digit completion OTP.
                   </p>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">After-Service Proof Photo (Required)</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setAfterPhotoFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-white file:text-blue-700 file:font-semibold"
+                    required
+                  />
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -261,7 +278,7 @@ function ProJobDetailContent() {
                   />
                   <button
                     type="submit"
-                    disabled={actionLoading || otpInput.length < 4}
+                    disabled={actionLoading || otpInput.length < 4 || !afterPhotoFile}
                     className="px-6 py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold rounded-xl transition text-xs disabled:opacity-50"
                   >
                     Release ₹{partnerEarnings}

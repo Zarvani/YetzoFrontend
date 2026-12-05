@@ -103,3 +103,31 @@ export async function apiClient<T>(endpoint: string, options: RequestOptions = {
     throw error;
   }
 }
+
+export async function uploadMediaFile(file: File, folder = 'uploads'): Promise<{ url: string; file_name?: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('folder', folder);
+
+  const headers: Record<string, string> = {};
+  if (typeof window !== 'undefined') {
+    const storedToken = localStorage.getItem('access_token');
+    if (storedToken) {
+      headers['Authorization'] = `Bearer ${storedToken}`;
+    }
+  }
+
+  const res = await fetch('/api/proxy/v1/users/media/upload', {
+    method: 'POST',
+    body: formData,
+    headers,
+    credentials: 'include',
+    signal: AbortSignal.timeout(30000),
+  });
+
+  const data = (await res.json().catch(() => ({}))) as { url?: string; file_url?: string; file_name?: string; error?: string };
+  if (!res.ok || !(data.url || data.file_url)) {
+    throw new Error(data.error || `Upload failed (${res.status})`);
+  }
+  return { url: (data.url || data.file_url) as string, file_name: data.file_name };
+}

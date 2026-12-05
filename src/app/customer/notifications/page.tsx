@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function NotificationsPage() {
   const router = useRouter();
@@ -16,9 +16,8 @@ export default function NotificationsPage() {
     setLoading(true);
     try {
       const data: any = await apiClient('notifications/me/');
-      // Handling both wrapper formats just in case
-      setNotifications(data?.data || data || []);
-    } catch (e) {
+      setNotifications(extractList(data));
+    } catch {
       setNotifications([]);
     } finally {
       setLoading(false);

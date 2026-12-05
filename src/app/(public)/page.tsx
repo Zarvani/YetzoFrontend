@@ -13,6 +13,7 @@ import {
 import { apiClient } from '@/lib/apiClient';
 import { useLocationStore } from '@/store/useLocationStore';
 import { useBookingStore } from '@/store/useBookingStore';
+import { ServiceCatalogCard } from '@/components/service/ServiceCatalogCard';
 
 const renderChoreIcon = (name: string = '') => {
   const n = name.toLowerCase();
@@ -36,6 +37,7 @@ export default function Homepage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [liveServices, setLiveServices] = useState<any[]>([]);
   const [liveCategories, setLiveCategories] = useState<any[]>([]);
+  const [liveReviews, setLiveReviews] = useState<any[]>([]);
   const [loadingServices, setLoadingServices] = useState<boolean>(true);
 
   useEffect(() => {
@@ -43,12 +45,29 @@ export default function Homepage() {
     Promise.all([
       apiClient('services/').catch(() => ({ results: [] })),
       apiClient('services/categories/').catch(() => ({ results: [] })),
+      apiClient('reviews/').catch(() => ({ results: [] })),
     ])
-      .then(([srvRes, catRes]: [any, any]) => {
-        const sList = srvRes?.results || srvRes?.data || (Array.isArray(srvRes) ? srvRes : []);
-        const cList = catRes?.results || catRes?.data || (Array.isArray(catRes) ? catRes : []);
+      .then(([srvRes, catRes, revRes]: [any, any, any]) => {
+        const rawServices = srvRes?.results || srvRes?.data || (Array.isArray(srvRes) ? srvRes : []);
+        const rawCats = catRes?.results || catRes?.data || (Array.isArray(catRes) ? catRes : []);
+        const rawReviews = revRes?.results || revRes?.data || (Array.isArray(revRes) ? revRes : []);
+        const seenCatKeys = new Set<string>();
+        const cList = rawCats.filter((c: any) => {
+          const key = String(c.name || c.slug || '').toLowerCase().trim().replace(/s$/, '');
+          if (!key || seenCatKeys.has(key)) return false;
+          seenCatKeys.add(key);
+          return true;
+        });
+        const seenSrvKeys = new Set<string>();
+        const sList = rawServices.filter((s: any) => {
+          const key = String(s.slug || s.name || '').toLowerCase().trim();
+          if (!key || seenSrvKeys.has(key)) return false;
+          seenSrvKeys.add(key);
+          return true;
+        });
         setLiveServices(sList);
         setLiveCategories(cList);
+        setLiveReviews(rawReviews);
         if (sList.length > 0) {
           setSelectedChores(sList.slice(0, 2).map((s: any) => s.id));
         }
@@ -70,15 +89,18 @@ export default function Homepage() {
   const stackableServices = liveServices.slice(0, 6);
   const stackedItems = stackableServices.filter((s: any) => selectedChores.includes(s.id));
   const demoDuration = stackedItems.reduce((acc: number, c: any) => acc + (c.estimated_duration_minutes || 30), 0);
-  const demoSubtotal = stackedItems.reduce((acc: number, c: any) => acc + (c.starting_price || c.pricing_rules?.[0]?.base_price || 199), 0);
+  const demoSubtotal = stackedItems.reduce((acc: number, c: any) => acc + Number(c.starting_price || c.pricing_rules?.[0]?.base_price || 0), 0);
   const demoDiscount = stackedItems.length >= 2 ? Math.round(demoSubtotal * 0.1) : 0;
-  const demoTotal = demoSubtotal - demoDiscount + 49;
+  const demoTotal = demoSubtotal > 0 ? demoSubtotal - demoDiscount + 49 : 0;
+  const avgRating = liveReviews.length > 0
+    ? (liveReviews.reduce((s: number, r: any) => s + Number(r.rating || 5), 0) / liveReviews.length).toFixed(1)
+    : null;
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-body text-slate-900">
 
       {/* 01. Hero Section */}
-      <section id="instant-dispatch" className="bg-white border-b border-slate-200 relative overflow-hidden pt-10 pb-16 sm:pb-24">
+      <section id="instant-dispatch" className="scroll-mt-20 bg-white border-b border-slate-200 relative overflow-hidden pt-10 pb-16 sm:pb-24">
         {/* Subtle geometric gradient */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-50/50 rounded-full blur-3xl -mr-40 -mt-40 pointer-events-none"></div>
 
@@ -95,7 +117,7 @@ export default function Homepage() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]"></span>
                 </span>
                 <span className="font-heading font-medium tracking-wide">
-                  15-Minute Instant House Help · 48 Pros Online Near You
+                  15-Minute Instant House Help{selectedCity ? ` · Live in ${selectedCity}` : ' · Verified Local Pros'}
                 </span>
               </div>
 
@@ -106,7 +128,7 @@ export default function Homepage() {
                   <span className="font-[400] text-blue-700">at your door in minutes.</span>
                 </h1>
                 <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed font-body">
-                  Instant domestic maids, cooks, deep cleaning & utensils on demand. 100% police verified, SOP trained, and insured with ₹10,000 damage protection.
+                  Instant domestic maids, cooks, deep cleaning &amp; utensils on demand. 100% police verified, SOP trained, and backed by 30-day rework support.
                 </p>
               </div>
 
@@ -160,13 +182,21 @@ export default function Homepage() {
 
               {/* Social Proof Strip */}
               <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-slate-500 border-t border-slate-100">
-                <div className="flex items-center gap-1.5">
-                  <div className="flex text-amber-400">
-                    {'★'.repeat(5)}
+                {avgRating ? (
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex text-amber-400">
+                      {'★'.repeat(5)}
+                    </div>
+                    <strong className="text-slate-900 font-semibold font-heading">{avgRating} / 5</strong>
+                    <span>({liveReviews.length} verified reviews)</span>
                   </div>
-                  <strong className="text-slate-900 font-semibold font-heading">4.8 / 5</strong>
-                  <span>(42,700+ homes)</span>
-                </div>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                    <strong className="text-slate-900 font-semibold font-heading">{liveServices.length} Live Services</strong>
+                    <span>across {liveCategories.length} categories</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
                   <span>100% Background & Police Verified</span>
@@ -181,7 +211,10 @@ export default function Homepage() {
 
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] animate-ping"></span>
+                    <span className="relative flex h-2 w-2 shrink-0">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]"></span>
+                    </span>
                     <span className="text-xs font-semibold font-heading uppercase tracking-wider text-slate-900">
                       Live Hyper-Local Dispatch
                     </span>
@@ -191,28 +224,28 @@ export default function Homepage() {
                   </span>
                 </div>
 
-                {/* Radar Visual */}
-                <div className="relative h-44 bg-slate-900 rounded-sm overflow-hidden flex items-center justify-center border border-slate-800">
-                  {/* Concentric rings */}
-                  <div className="absolute w-36 h-36 rounded-full border border-blue-500/20 animate-ping"></div>
-                  <div className="absolute w-24 h-24 rounded-full border border-blue-500/30"></div>
-                  <div className="absolute w-12 h-12 rounded-full border border-blue-500/50"></div>
+                {/* Live Specialist Photo Visual */}
+                <div className="relative h-52 sm:h-56 bg-slate-100 rounded-sm overflow-hidden border border-slate-200">
+                  <Image
+                    src="/images/cleaning.jpg"
+                    alt="Verified Yetzo House Help Specialist"
+                    fill
+                    className="object-cover object-top"
+                    priority
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent pointer-events-none"></div>
 
-                  {/* Center beacon */}
-                  <div className="w-4 h-4 rounded-full bg-[#2563EB] shadow-[0_0_16px_#2563EB] z-10 flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-white"></div>
+                  <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-xs text-slate-900 text-[10px] font-semibold px-2.5 py-1 rounded-sm shadow-xs font-heading">
+                    Instant Cluster Match
                   </div>
 
-                  {/* Micro Pro markers */}
-                  <div className="absolute top-8 left-14 bg-white/90 text-slate-900 text-[9px] font-bold px-1.5 py-0.5 rounded-sm shadow">
-                    Pro · 6m away
-                  </div>
-                  <div className="absolute bottom-10 right-12 bg-white/90 text-slate-900 text-[9px] font-bold px-1.5 py-0.5 rounded-sm shadow">
-                    Pro · 11m away
-                  </div>
-
-                  <div className="absolute bottom-2 left-3 text-[10px] text-sky-400 font-mono">
-                    Searching 3km radius · 48 active pros
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] text-white font-medium">
+                    <span className="bg-slate-950/65 backdrop-blur-xs px-2.5 py-1 rounded-sm">
+                      3km hyper-local dispatch zone
+                    </span>
+                    <span className="bg-[#2563EB] px-2 py-1 rounded-sm text-[10px] font-semibold uppercase tracking-wider font-heading shrink-0">
+                      Live Fleet
+                    </span>
                   </div>
                 </div>
 
@@ -224,12 +257,12 @@ export default function Homepage() {
                     </div>
                     <div>
                       <div className="text-xs font-semibold font-heading text-slate-900">Verified Doorstep Specialist</div>
-                      <div className="text-[11px] text-slate-500">SOP Certified · 1,840+ house visits</div>
+                      <div className="text-[11px] text-slate-500">Police Verified · SOP Trained</div>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-sm">
-                      ★ 4.9
+                    <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm">
+                      Verified
                     </span>
                   </div>
                 </div>
@@ -330,10 +363,10 @@ export default function Homepage() {
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setSelectedCity('Bengaluru')}
+                  onClick={() => setSelectedCity('Bangalore')}
                   className="px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold rounded-sm transition font-heading"
                 >
-                  Switch to Active City (Bengaluru)
+                  Switch to Active City (Bangalore)
                 </button>
                 <Link
                   href="/partner"
@@ -348,95 +381,9 @@ export default function Homepage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {liveServices
                 .filter((s: any) => activeCategory === 'all' || s.category?.id === activeCategory || s.category?.slug === activeCategory || s.category === activeCategory)
-                .map((service: any) => {
-                  const price = service.starting_price || service.pricing_rules?.[0]?.base_price || 299;
-                  return (
-                    <div
-                      key={service.id}
-                      onClick={() => router.push(`/service/${service.slug}`)}
-                      className="bg-white border border-slate-200 rounded-sm overflow-hidden hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between group cursor-pointer"
-                    >
-                      <div className="relative h-36 w-full bg-slate-100 overflow-hidden">
-                        {service.image_url ? (
-                          <img
-                            src={service.image_url}
-                            alt={service.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-slate-800 flex items-center justify-center text-slate-400">
-                            <Sparkles className="w-6 h-6 text-sky-400" />
-                          </div>
-                        )}
-                        <div className="absolute top-2.5 left-2.5">
-                          <span className="text-[10px] font-semibold text-white bg-blue-600/90 backdrop-blur-xs px-2 py-0.5 rounded-sm uppercase tracking-wider font-heading">
-                            {service.supports_instant ? '15m SLA' : 'Verified'}
-                          </span>
-                        </div>
-                        {service.rating && (
-                          <div className="absolute top-2.5 right-2.5 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-sm flex items-center gap-1 text-[11px] font-semibold text-slate-800 shadow-xs">
-                            <span className="text-amber-500">★</span>
-                            <span>{service.rating}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div>
-                          <h3 className="text-sm font-semibold font-heading text-slate-900 group-hover:text-[#2563EB] transition leading-snug">
-                            {service.name}
-                          </h3>
-                          <p className="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">
-                            {service.description}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-3 text-[11px] text-slate-500 pt-1">
-                          {service.estimated_duration_minutes > 0 && (
-                            <div className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-slate-400" />
-                              <span>{service.estimated_duration_minutes} mins</span>
-                            </div>
-                          )}
-                          <div className="flex items-center gap-1">
-                            <ShieldCheck className="w-3 h-3 text-[#2563EB]" />
-                            <span>Verified Pro</span>
-                          </div>
-                        </div>
-
-                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                          <div>
-                            <span className="text-[10px] text-slate-400 block uppercase tracking-wider font-heading">Starts at</span>
-                            <span className="text-base font-bold font-heading text-slate-900">
-                              ₹{price}
-                            </span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const store = useBookingStore.getState();
-                              store.setService({
-                                id: service.id,
-                                name: service.name,
-                                description: service.description,
-                                pricing_rules: [{ base_price: price }],
-                                category: { name: service.category?.name || 'Home Service' },
-                              } as any);
-                              store.setSchedule(true, new Date().toISOString().split('T')[0]);
-                              router.push('/customer/booking/schedule');
-                            }}
-                            className="px-3.5 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold rounded-sm tracking-wide transition flex items-center gap-1 font-heading"
-                          >
-                            <span>Book</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                .map((service: any) => (
+                  <ServiceCatalogCard key={service.id} service={service} />
+                ))}
             </div>
           )}
 
@@ -444,7 +391,7 @@ export default function Homepage() {
       </section>
 
       {/* 03. Task Stacking Showcase (Yetzo Core Feature) */}
-      <section id="task-stacking" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+      <section id="task-stacking" className="scroll-mt-20 py-16 sm:py-20 border-b border-slate-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
           <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
@@ -532,12 +479,15 @@ export default function Homepage() {
                 </div>
 
                 <div className="space-y-2 text-xs">
-                  {stackedItems.map((c) => (
+                  {stackedItems.map((c) => {
+                    const itemPrice = c.starting_price || c.base_price || c.pricing_rules?.[0]?.base_price || 199;
+                    return (
                     <div key={c.id} className="flex justify-between items-center text-slate-200">
                       <span className="truncate max-w-[180px] text-slate-200">{c.name}</span>
-                      <span className="font-heading text-white">₹{c.price}</span>
+                      <span className="font-heading text-white">₹{itemPrice}</span>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="border-t border-white/10 pt-4 space-y-2 text-xs">
@@ -548,14 +498,14 @@ export default function Homepage() {
 
                   {demoDiscount > 0 && (
                     <div className="flex justify-between text-sky-400 font-semibold bg-blue-950/60 p-2 rounded-sm border border-blue-800/40">
-                      <span>Stacking Discount (15%)</span>
+                      <span>Stacking Discount (10%)</span>
                       <span className="font-heading text-sky-300">-₹{demoDiscount}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-slate-300">
-                    <span className="text-slate-300">Platform & Insurance Fee</span>
-                    <span className="font-heading text-white">₹29</span>
+                    <span className="text-slate-300">Platform Convenience Fee</span>
+                    <span className="font-heading text-white">₹49</span>
                   </div>
 
                   <div className="border-t border-white/10 pt-3 flex justify-between items-baseline text-base font-bold text-white">
@@ -626,10 +576,10 @@ export default function Homepage() {
                 <Award className="w-5 h-5" />
               </div>
               <h3 className="text-base font-medium font-heading text-slate-900">
-                ₹10,000 Property Damage Cover
+                30-Day Service Guarantee
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Complimentary damage protection warranty for every single booking. Accidental breakage during service is settled within 24 hours.
+                Complimentary rework warranty on eligible visits. Any agreed checklist issue reported within 30 days is resolved promptly by our operations team.
               </p>
             </div>
 

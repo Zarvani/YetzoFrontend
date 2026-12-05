@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Briefcase, RefreshCw, Search, Eye, Loader2, Video } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function AdminBookingsPage() {
   const [bookings, setBookings] = useState<any[]>([]);
@@ -15,8 +15,7 @@ export default function AdminBookingsPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('bookings/').catch(() => []);
-      const list = Array.isArray(res) ? res : res?.results || [];
-      setBookings(list);
+      setBookings(extractList(res));
     } finally {
       setLoading(false);
     }

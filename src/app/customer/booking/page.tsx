@@ -179,8 +179,8 @@ function CustomerBookingHubPageContent() {
           <div className="flex items-center gap-3 p-3.5 bg-slate-50 border border-slate-200 rounded-sm shrink-0">
             <ShieldCheck className="w-6 h-6 text-blue-600 shrink-0" />
             <div className="text-xs">
-              <div className="font-heading font-medium text-slate-900">₹10,000 Damage Guarantee</div>
-              <div className="text-slate-500 text-[11px]">100% Police & SOP Verified</div>
+              <div className="font-heading font-medium text-slate-900">30-Day Rework Guarantee</div>
+              <div className="text-slate-500 text-[11px]">100% Police &amp; SOP Verified</div>
             </div>
           </div>
         </div>

@@ -15,7 +15,7 @@ export default function HelpPage() {
     { icon: <ClipboardList className="w-6 h-6 text-[#2563EB]" />, label: 'Bookings & Dispatch', path: '/how-it-works' },
     { icon: <CreditCard className="w-6 h-6 text-[#2563EB]" />, label: 'Payments & Escrow', path: '/how-it-works' },
     { icon: <UserCheck className="w-6 h-6 text-[#2563EB]" />, label: 'Verified Fleet', path: '/about' },
-    { icon: <ShieldCheck className="w-6 h-6 text-[#2563EB]" />, label: 'Safety & Insurance', path: '/privacy' },
+    { icon: <ShieldCheck className="w-6 h-6 text-[#2563EB]" />, label: 'Safety & Privacy', path: '/privacy' },
     { icon: <Award className="w-6 h-6 text-[#2563EB]" />, label: 'Quality Guarantee', path: '/about' },
     { icon: <Tag className="w-6 h-6 text-[#2563EB]" />, label: 'Offers & Passes', path: '/offers' },
   ];
@@ -23,7 +23,7 @@ export default function HelpPage() {
   const faqs = [
     { q: 'How does Yetzo 15-Minute Instant dispatch work?', a: 'Our hyper-local algorithmic cluster dispatch assigns the nearest police-verified domestic pro within a 3km radius. Pros arrive equipped with uniform, bodycam badge, and cleaning kits in ~15 minutes.' },
     { q: 'How does payment escrow work?', a: 'Your funds are safely held in escrow during booking. Funds are never released to the professional until the job is completed and you provide your 4-digit completion OTP at your door.' },
-    { q: 'What is the ₹10,000 Property Damage Guarantee?', a: 'Every service visit is backed by our complimentary ₹10,000 property damage protection. In the rare event of accidental breakage during service, our claims desk resolves it within 24 hours.' },
+    { q: 'How does the 30-Day Service Guarantee work?', a: 'Eligible visits include our 30-day rework guarantee. If anything in the agreed scope falls short, raise a ticket within 30 days and our support desk will arrange a follow-up visit.' },
     { q: 'Are all domestic pros police verified?', a: 'Yes. 100% of Yetzo partners undergo biometric Aadhaar verification, court criminal history clearance, and permanent address verification before onboarding.' },
     { q: 'What if I am unhappy with the service?', a: 'We offer a 30-day rework guarantee. Simply reach out via 24/7 Helpline or in-app support, and we will dispatch a specialist to redo the chore completely free of charge.' },
   ];

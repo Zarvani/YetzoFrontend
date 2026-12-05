@@ -22,7 +22,7 @@ function BookingLiveTrackContent() {
   const [copiedOtp, setCopiedOtp] = useState(false);
   const [wsConnected, setWsConnected] = useState(false);
   const [partnerLocation, setPartnerLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [etaMinutes, setEtaMinutes] = useState<number>(11);
+  const [etaMinutes, setEtaMinutes] = useState<number | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -35,12 +35,14 @@ function BookingLiveTrackContent() {
       const res: any = await apiClient(`bookings/${bookingId}/`);
       const data = res?.data || res;
       setBooking(data);
-      
-      if (data?.address) {
-        setPartnerLocation({
-          lat: (data.address.latitude ? Number(data.address.latitude) : 28.6328) + 0.008,
-          lng: (data.address.longitude ? Number(data.address.longitude) : 77.2995) + 0.006,
-        });
+
+      const proLat = data?.assigned_professional?.current_latitude;
+      const proLng = data?.assigned_professional?.current_longitude;
+      if (proLat && proLng) {
+        setPartnerLocation({ lat: Number(proLat), lng: Number(proLng) });
+      }
+      if (data?.eta_minutes) {
+        setEtaMinutes(Number(data.eta_minutes));
       }
     } catch (err: any) {
       setError(err?.message || 'Failed to load booking details');
@@ -93,7 +95,7 @@ function BookingLiveTrackContent() {
                     first_name: payload.professional_name,
                     phone: payload.professional_phone,
                   },
-                  rating: payload.rating || 4.9,
+                  rating: payload.rating ?? prev?.assigned_professional?.rating ?? null,
                 } : prev?.assigned_professional
               }));
             }
@@ -153,10 +155,13 @@ function BookingLiveTrackContent() {
 
   const pro = booking.assigned_professional;
   const isYetzoVerified = booking.is_verified_session;
-  const customerLoc = {
-    lat: booking.address?.latitude ? Number(booking.address.latitude) : 28.6328,
-    lng: booking.address?.longitude ? Number(booking.address.longitude) : 77.2995,
-  };
+  const customerLoc =
+    booking.address?.latitude && booking.address?.longitude
+      ? {
+          lat: Number(booking.address.latitude),
+          lng: Number(booking.address.longitude),
+        }
+      : undefined;
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-body">
@@ -221,8 +226,12 @@ function BookingLiveTrackContent() {
                 </span>
               </div>
               <div className="flex items-baseline gap-2 pt-1">
-                <span className="text-4xl font-[200] font-heading tracking-tight text-white">{etaMinutes}</span>
-                <span className="text-sm font-medium text-slate-400 font-body">Minutes Remaining</span>
+                <span className="text-4xl font-[200] font-heading tracking-tight text-white">
+                  {etaMinutes != null ? etaMinutes : 'Live'}
+                </span>
+                <span className="text-sm font-medium text-slate-400 font-body">
+                  {etaMinutes != null ? 'Minutes Remaining' : 'Partner Tracking Active'}
+                </span>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed pt-1">
                 {pro 
@@ -286,10 +295,10 @@ function BookingLiveTrackContent() {
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded-sm border border-amber-200 flex items-center gap-0.5">
                       <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                      4.9
+                      {pro?.rating ?? 'New'}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      1,420+ completed visits
+                      {pro?.total_jobs_completed != null ? `${pro.total_jobs_completed} completed visits` : 'Verified Partner'}
                     </span>
                   </div>
                 </div>

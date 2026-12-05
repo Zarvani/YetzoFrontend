@@ -7,6 +7,15 @@ const PUBLIC_PRO_ROUTES = [
   '/professional/pro/register',
 ];
 
+const ONBOARDING_PRO_ROUTES = [
+  '/professional/pro/onboarding',
+  '/professional/pro/kyc',
+  '/professional/pro/documents',
+  '/professional/pro/skills',
+  '/professional/pro/training',
+  '/professional/pro/schedule',
+];
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -38,10 +47,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
+  const isOnboardingStep = ONBOARDING_PRO_ROUTES.some((route) => pathname.startsWith(route));
   if (
     pathname.startsWith('/professional/pro') &&
+    !isOnboardingStep &&
     userRole &&
-    !['PROFESSIONAL', 'PARTNER', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
+    !['PROFESSIONAL', 'PARTNER', 'CUSTOMER', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
   ) {
     return NextResponse.redirect(new URL('/', request.url));
   }

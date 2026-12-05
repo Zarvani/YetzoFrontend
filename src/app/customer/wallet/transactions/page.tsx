@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Wallet, RefreshCw } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function CustomerWalletTransactionsPage() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function CustomerWalletTransactionsPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('payments/wallet/transactions/');
-      const list = res?.data || (Array.isArray(res) ? res : []);
+      const list = extractList(res);
       setTransactions(list);
     } catch (e) {
       console.warn('Wallet transactions fetch note:', e);

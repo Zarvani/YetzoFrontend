@@ -50,9 +50,13 @@ function CouponPageContent() {
       setError(null);
       setSuccessMsg(null);
 
+      const currentSubtotal = useBookingStore.getState().getPricing().subtotal;
       const res = await apiClient<any>('admin-core/coupons/apply/', {
         method: 'POST',
-        body: { code: codeToApply.trim().toUpperCase() },
+        body: {
+          code: codeToApply.trim().toUpperCase(),
+          subtotal: currentSubtotal > 0 ? currentSubtotal : 499,
+        },
       });
 
       setAppliedCoupon(res.code || codeToApply.toUpperCase());

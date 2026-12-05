@@ -27,7 +27,7 @@ export function Footer() {
             </div>
             <div>
               <h4 className="text-xs font-bold text-white uppercase tracking-wider font-heading">100% Police Verified Fleet</h4>
-              <p className="text-[11px] text-slate-400 mt-0.5">Aadhaar verified, background cleared, and insured</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Aadhaar verified, background cleared, and SOP trained</p>
             </div>
           </div>
 
@@ -36,8 +36,8 @@ export function Footer() {
               <Award className="w-5 h-5 text-sky-400" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider font-heading">₹10,000 Damage Protection</h4>
-              <p className="text-[11px] text-slate-400 mt-0.5">Complimentary coverage included on every completed visit</p>
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider font-heading">30-Day Service Guarantee</h4>
+              <p className="text-[11px] text-slate-400 mt-0.5">Complimentary rework support included on every completed visit</p>
             </div>
           </div>
         </div>

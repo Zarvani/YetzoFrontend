@@ -16,23 +16,53 @@ interface PaymentItem {
 
 export default function AdminPaymentsPage() {
   const [payments, setPayments] = useState<PaymentItem[]>([]);
+  const [platformRevenue, setPlatformRevenue] = useState(0);
+  const [partnerEscrow, setPartnerEscrow] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const bRes: any = await apiClient('bookings/').catch(() => []);
+      const [bRes, invRes, earnRes]: any = await Promise.all([
+        apiClient('bookings/').catch(() => []),
+        apiClient('finance/invoices/').catch(() => []),
+        apiClient('finance/earnings/').catch(() => []),
+      ]);
       const bList = Array.isArray(bRes) ? bRes : bRes?.results || bRes?.data || [];
+      const invList = Array.isArray(invRes) ? invRes : invRes?.results || invRes?.data || [];
+      const earnList = Array.isArray(earnRes) ? earnRes : earnRes?.results || earnRes?.data || [];
+
+      const invByBooking = new Map<string, any>();
+      invList.forEach((inv: any) => {
+        if (inv.booking) invByBooking.set(String(inv.booking), inv);
+      });
+
+      let feeSum = 0;
+      let netSum = 0;
+      earnList.forEach((e: any) => {
+        feeSum += Number(e.commission_deducted ?? 0);
+        netSum += Number(e.net_earning ?? 0);
+      });
+      if (feeSum === 0 && invList.length > 0) {
+        feeSum = invList.reduce((s: number, i: any) => s + Number(i.platform_fee ?? 0), 0);
+      }
+
+      setPlatformRevenue(Math.round(feeSum));
+      setPartnerEscrow(Math.round(netSum));
       setPayments(
-        bList.map((b: any, idx: number) => ({
-          id: b.id || `pay_${idx + 1}`,
-          booking: { id: b.id, booking_number: b.booking_reference || b.booking_number || String(b.id).slice(0, 8) },
-          amount: Number(b.total_amount || 0),
-          payment_method: b.payment_method || 'RAZORPAY',
-          status: b.status === 'COMPLETED' ? 'RELEASED' : b.status === 'REFUNDED' ? 'REFUNDED' : 'ESCROW_LOCKED',
-          created_at: b.created_at,
-          gateway_payment_id: b.booking_reference || String(b.id).slice(0, 8),
-        }))
+        bList.map((b: any, idx: number) => {
+          const inv = invByBooking.get(String(b.id));
+          return {
+            id: b.id || `pay_${idx + 1}`,
+            booking: { id: b.id, booking_number: b.booking_reference || b.booking_number || String(b.id).slice(0, 8) },
+            amount: Number(inv?.total ?? b.total_amount ?? 0),
+            platform_fee: Number(inv?.platform_fee ?? b.platform_fee ?? 0),
+            payment_method: b.payment_method || 'RAZORPAY',
+            status: b.status === 'COMPLETED' ? 'RELEASED' : b.status === 'REFUNDED' ? 'REFUNDED' : 'ESCROW_LOCKED',
+            created_at: b.created_at,
+            gateway_payment_id: b.booking_reference || String(b.id).slice(0, 8),
+          };
+        })
       );
     } finally {
       setLoading(false);
@@ -44,8 +74,6 @@ export default function AdminPaymentsPage() {
   }, []);
 
   const totalCollected = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  const platformRevenue = Math.round(totalCollected * 0.2);
-  const partnerEscrow = totalCollected - platformRevenue;
 
   return (
     <div className="space-y-6">
@@ -103,7 +131,7 @@ export default function AdminPaymentsPage() {
                   <th className="py-3 px-4">Booking Ref</th>
                   <th className="py-3 px-4">Method</th>
                   <th className="py-3 px-4">Total Paid</th>
-                  <th className="py-3 px-4">Platform Fee (20%)</th>
+                  <th className="py-3 px-4">Platform Fee</th>
                   <th className="py-3 px-4 text-right">Escrow Status</th>
                 </tr>
               </thead>
@@ -123,7 +151,7 @@ export default function AdminPaymentsPage() {
                       ₹{p.amount}
                     </td>
                     <td className="py-3.5 px-4 font-mono font-bold text-[#2563EB]">
-                      ₹{Math.round(Number(p.amount) * 0.2)}
+                      ₹{Number((p as any).platform_fee || 0)}
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <span

@@ -57,10 +57,9 @@ function BookingWarrantyContent() {
       const payload = {
         booking_id: bookingId,
         issue_type: issueType,
-        description: description.trim(),
+        issue_description: description.trim(),
         preferred_date: preferredDate || new Date().toISOString().split('T')[0],
         preferred_time_slot: preferredSlot,
-        evidence_photo_url: evidencePhoto || 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=400&q=80',
       };
 
       const res: any = await apiClient('reviews/warranty/claim/', {

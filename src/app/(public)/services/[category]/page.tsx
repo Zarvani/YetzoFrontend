@@ -1,52 +1,82 @@
 'use client';
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { ArrowLeft, Search } from 'lucide-react';
+import { apiClient, extractList } from '@/lib/apiClient';
+import {
+  ServiceCatalogCard,
+  CatalogCategoryItem,
+  CatalogServiceItem,
+  deduplicateServices,
+} from '@/components/service/ServiceCatalogCard';
 
 function ServicesInCategoryContent() {
-  const router = useRouter();
   const params = useParams();
   const categorySlug = params?.category as string;
-  
-  const [category, setCategory] = useState<any>(null);
-  const [services, setServices] = useState<any[]>([]);
+
+  const [category, setCategory] = useState<CatalogCategoryItem | null>(null);
+  const [services, setServices] = useState<CatalogServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!categorySlug) return;
+    let active = true;
     Promise.all([
-      apiClient(`categories/${categorySlug}/`).catch(() => null),
-      apiClient(`services/?category__slug=${categorySlug}`).catch(() => ({ results: [] })),
-    ]).then(([catData, srvData]: any[]) => {
-      setCategory(catData);
-      setServices(srvData?.results || srvData || []);
-    }).finally(() => setLoading(false));
+      apiClient<CatalogCategoryItem>(`categories/${categorySlug}/`).catch(() => null),
+      apiClient(`services/?category=${encodeURIComponent(categorySlug)}&page_size=100`).catch(() => ({ results: [] })),
+    ])
+      .then(([catData, srvData]) => {
+        if (!active) return;
+        setCategory(catData);
+        setServices(deduplicateServices(extractList<CatalogServiceItem>(srvData)));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [categorySlug]);
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans">
-      
-      <main className="max-w-4xl mx-auto px-4 py-8">
+    <div className="min-h-screen bg-[#FAFAFA] font-body">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+        <div className="space-y-3">
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] font-heading"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to All Services</span>
+          </Link>
+          <h1 className="text-3xl sm:text-4xl font-[200] font-heading text-slate-900 tracking-tight capitalize">
+            {category?.name || categorySlug.replace(/-/g, ' ')}
+          </h1>
+          {category?.description && (
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">{category.description}</p>
+          )}
+        </div>
+
         {loading ? (
-          <div className="space-y-4">{Array(5).fill(0).map((_,i) => <div key={i} className="bg-white h-24 rounded-2xl animate-pulse border border-slate-200"></div>)}</div>
-        ) : services.map((srv: any) => (
-          <div key={srv.id} onClick={() => router.push(`/service/${srv.slug}`)} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm mb-4 flex gap-4 cursor-pointer hover:border-blue-300 transition-all">
-            <div className="w-20 h-20 rounded-2xl bg-slate-100 shrink-0 overflow-hidden">
-              {srv.image_url || srv.image ? <img src={srv.image_url || srv.image} alt={srv.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center bg-blue-50 text-blue-500"><Sparkles className="w-6 h-6" /></div>}
-            </div>
-            <div className="flex-1">
-              <h3 className="font-black text-slate-900 mb-1">{srv.name}</h3>
-              <p className="text-sm text-slate-500 font-medium mb-2 line-clamp-2">{srv.short_description || srv.description || ''}</p>
-              <div className="flex items-center justify-between">
-                <span className="font-black text-slate-900">
-                  ₹{srv.starting_price || srv.base_price || srv.pricing_rules?.[0]?.base_price || 299}
-                </span>
-                <button className="bg-blue-600 text-white font-bold px-4 py-1.5 rounded-xl text-sm">Book Now</button>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="bg-white h-72 rounded-sm animate-pulse border border-slate-200" />
+            ))}
           </div>
-        ))}
+        ) : services.length === 0 ? (
+          <div className="text-center py-20 bg-white border border-slate-200 rounded-sm">
+            <Search className="w-8 h-8 text-slate-300 mx-auto mb-3" />
+            <h3 className="text-base font-semibold font-heading text-slate-900">No services in this category yet</h3>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {services.map((srv) => (
+              <ServiceCatalogCard key={srv.id} service={srv} />
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
@@ -54,7 +84,7 @@ function ServicesInCategoryContent() {
 
 export default function ServicesInCategoryPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50 flex items-center justify-center font-sans text-slate-400 font-bold">Loading category...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center text-xs text-slate-500">Loading category...</div>}>
       <ServicesInCategoryContent />
     </Suspense>
   );

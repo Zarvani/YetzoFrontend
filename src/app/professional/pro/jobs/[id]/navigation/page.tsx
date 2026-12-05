@@ -35,12 +35,12 @@ function ProJobNavigationContent() {
   const handleArrived = async () => {
     try {
       setArrived(true);
-      await apiClient(`bookings/${jobId}/`, {
+      await apiClient(`bookings/${jobId}/status/`, {
         method: 'PATCH',
-        body: { status: 'ARRIVED' },
+        body: { new_status: 'ARRIVED' },
       }).catch(() => null);
       router.push(`/professional/pro/jobs/${jobId}`);
-    } catch (e) {
+    } catch {
       router.push(`/professional/pro/jobs/${jobId}`);
     }
   };

@@ -6,7 +6,7 @@ import {
   Users, CheckCircle2, AlertTriangle, ShieldCheck, 
   Search, Filter, ExternalLink, Star, Phone, RefreshCw 
 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function OperationsProfessionalsPage() {
   const [pros, setPros] = useState<any[]>([]);
@@ -22,8 +22,7 @@ export default function OperationsProfessionalsPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('professionals/');
-      const list = res?.data || (Array.isArray(res) ? res : []);
-      setPros(list);
+      setPros(extractList(res));
     } catch (e) {
       console.warn('Pros fetch error:', e);
     } finally {
@@ -161,16 +160,16 @@ export default function OperationsProfessionalsPage() {
                     <td className="p-4">
                       <span className="font-bold text-amber-700 flex items-center gap-1">
                         <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                        {pro.rating || '4.9'}
+                        {pro.rating ?? '0.0'}
                       </span>
                     </td>
                     <td className="p-4 text-slate-700 font-semibold">
-                      {pro.total_jobs_completed || 120}
+                      {pro.total_jobs_completed ?? 0}
                     </td>
                     <td className="p-4">
-                      <span className="flex items-center gap-1.5 font-bold text-blue-700">
-                        <span className="w-2 h-2 rounded-full bg-blue-600" />
-                        Online
+                      <span className={`flex items-center gap-1.5 font-bold ${pro.is_available ? 'text-blue-700' : 'text-slate-400'}`}>
+                        <span className={`w-2 h-2 rounded-full ${pro.is_available ? 'bg-blue-600' : 'bg-slate-400'}`} />
+                        {pro.is_available ? 'Online' : 'Offline'}
                       </span>
                     </td>
                     <td className="p-4 text-right space-x-2">

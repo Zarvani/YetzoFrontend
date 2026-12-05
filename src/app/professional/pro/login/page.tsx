@@ -47,18 +47,17 @@ export default function ProfessionalLoginPage() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-white flex flex-col font-sans">
-      <header className="px-6 py-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900/90 backdrop-blur-md z-50">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-[#2563EB] rounded-lg flex items-center justify-center text-white font-black">Y</div>
-          <span className="font-black text-xl tracking-tight text-white">Yetzo Partner</span>
-        </Link>
+      <div className="max-w-md w-full mx-auto px-6 pt-8 flex items-center justify-between text-xs">
+        <span className="font-heading font-bold uppercase tracking-wider text-blue-400">
+          Yetzo Partner Sign In
+        </span>
         <Link
-          href="/auth/login"
-          className="text-xs font-bold text-slate-400 hover:text-white"
+          href="/professional/pro/register"
+          className="font-bold text-slate-300 hover:text-white transition"
         >
-          Customer Login
+          New Partner? <span className="text-blue-400 underline">Register</span>
         </Link>
-      </header>
+      </div>
 
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md bg-slate-800/80 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-sm">
@@ -123,7 +122,7 @@ export default function ProfessionalLoginPage() {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              <span>Yetzo Bodycam safety protection & insurance</span>
+              <span>Verified ID onboarding &amp; 24/7 partner support</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />

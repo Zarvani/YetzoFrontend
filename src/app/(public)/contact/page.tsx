@@ -15,14 +15,16 @@ export default function ContactPage() {
     setSending(true);
     setSubmitError(null);
     try {
-      const res = await fetch('/api/proxy/v1/support/tickets/', {
+      const res = await fetch('/api/proxy/v1/support/public-contact/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
           subject: `${form.subject} — ${form.name}`,
-          description: `From: ${form.name} (${form.email}, ${form.phone})\n\n${form.message}`,
-          category: 'GENERAL',
+          description: form.message,
         }),
       });
       if (res.status === 401) {

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FileText, ArrowLeft, UploadCloud, CheckCircle2, AlertCircle, ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, uploadMediaFile } from '@/lib/apiClient';
 
 interface DocItem {
   id: string;
@@ -60,30 +60,29 @@ export default function ProfessionalDocumentsPage() {
     fetchExistingDocs();
   }, []);
 
-  const handleUploadDocument = async (doc: DocItem) => {
+  const handleUploadDocument = async (doc: DocItem, file: File) => {
     try {
       setUploadingId(doc.id);
       setErrorMsg(null);
 
-      const tsSuffix = new Date().toISOString().replace(/\D/g, '').slice(-8);
+      const uploaded = await uploadMediaFile(file, 'kyc');
       await apiClient('professionals/me/documents/', {
         method: 'POST',
         body: {
           document_type: doc.doc_type,
-          file_url: `https://storage.yetzo.internal/kyc/${doc.id}_${tsSuffix}.pdf`,
-          document_number: `DOC-${tsSuffix.slice(-6)}`,
+          file_url: uploaded.url,
         },
       });
 
       setDocs((prev) =>
         prev.map((d) =>
-          d.id === doc.id ? { ...d, status: 'UPLOADED', fileName: `${doc.id}_verified_upload.pdf` } : d
+          d.id === doc.id ? { ...d, status: 'UPLOADED', fileName: file.name } : d
         )
       );
-      setSuccessMsg(`${doc.name} successfully submitted to operations compliance database.`);
+      setSuccessMsg(`${doc.name} successfully uploaded to compliance database.`);
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Failed to submit document to database');
+      setErrorMsg(err?.message || 'Failed to upload document');
       setTimeout(() => setErrorMsg(null), 4000);
     } finally {
       setUploadingId(null);
@@ -172,18 +171,26 @@ export default function ProfessionalDocumentsPage() {
                           {doc.status}
                         </span>
                       ) : (
-                        <button
-                          onClick={() => handleUploadDocument(doc)}
-                          disabled={uploadingId === doc.id}
-                          className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white text-xs uppercase tracking-wider font-heading font-medium rounded-sm flex items-center gap-1.5 transition disabled:opacity-50"
-                        >
+                        <label className="cursor-pointer px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white text-xs uppercase tracking-wider font-heading font-medium rounded-sm flex items-center gap-1.5 transition">
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png,.webp"
+                            className="hidden"
+                            disabled={uploadingId === doc.id}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                handleUploadDocument(doc, file);
+                              }
+                            }}
+                          />
                           {uploadingId === doc.id ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           ) : (
                             <UploadCloud className="w-3.5 h-3.5" />
                           )}
-                          <span>Upload File</span>
-                        </button>
+                          <span>{uploadingId === doc.id ? 'Uploading...' : 'Upload File'}</span>
+                        </label>
                       )}
                     </div>
                   </div>

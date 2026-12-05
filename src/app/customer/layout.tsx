@@ -64,7 +64,7 @@ export default function CustomerLayout({
     return (
       <div className="flex min-h-screen flex-col bg-[#FAFAFA] font-body">
         <Header />
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-24 md:py-8">
           {children}
         </main>
       </div>
@@ -90,7 +90,7 @@ export default function CustomerLayout({
     <div className="flex min-h-screen flex-col bg-[#FAFAFA] font-body">
       <Header />
       
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-24 md:py-8">
         <div className="flex flex-col md:flex-row gap-8">
           
           {/* Customer Sidebar (Desktop) - Only shown to authenticated users on account pages */}

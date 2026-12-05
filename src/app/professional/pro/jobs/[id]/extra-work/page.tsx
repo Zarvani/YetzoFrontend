@@ -35,13 +35,7 @@ function ExtraWorkContent() {
         if (list.length > 0) {
           setAddons(list);
         } else {
-          // Standard transparent spare parts catalog
-          setAddons([
-            { id: 'p1', name: 'AC Capacitor Replacement (45 MFD)', price: 450, category: 'AC Spare Parts' },
-            { id: 'p2', name: 'Copper Pipe Brazing & Flare Nut Repair', price: 650, category: 'AC Spare Parts' },
-            { id: 'p3', name: 'Bathroom Hard-Water Stain Deep Descaling', price: 350, category: 'Cleaning Add-on' },
-            { id: 'p4', name: 'MCB Switch Replacement (32A Anchor)', price: 290, category: 'Electrical Spare Parts' },
-          ]);
+          setAddons([]);
         }
       } catch (e) {
         console.warn('Addons fetch error:', e);
@@ -120,7 +114,13 @@ function ExtraWorkContent() {
                   Select Verified Spare Parts / Extra Chore
                 </span>
 
-                {addons.map((a) => {
+                {loading ? (
+                  <div className="p-6 text-center text-xs text-slate-400">Loading approved spare parts catalog...</div>
+                ) : addons.length === 0 ? (
+                  <div className="p-6 text-center bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-xs text-slate-500">
+                    No catalog spare parts configured yet.
+                  </div>
+                ) : addons.map((a) => {
                   const isChecked = selectedIds.includes(a.id);
                   return (
                     <div

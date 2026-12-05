@@ -102,6 +102,13 @@ export default function BookingPaymentPage() {
       setCurrentBooking(bookingData);
 
       if (paymentMethod === 'COD') {
+        await apiClient('payments/initiate/', {
+          method: 'POST',
+          body: {
+            booking_id: bookingData.id,
+            payment_method: 'COD',
+          },
+        });
         router.push(
           `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}`
         );
@@ -144,10 +151,24 @@ export default function BookingPaymentPage() {
         name: 'Yetzo Instant House Help',
         description: `Payment for ${bookingData.booking_reference}`,
         order_id: payData.provider_order_id,
-        handler: function (response: RazorpaySuccessResponse) {
-          router.push(
-            `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}&payId=${response.razorpay_payment_id}`
-          );
+        handler: async function (response: RazorpaySuccessResponse) {
+          try {
+            await apiClient('payments/verify/', {
+              method: 'POST',
+              body: {
+                booking_id: bookingData.id,
+                razorpay_order_id: response.razorpay_order_id || payData.provider_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              },
+            });
+            router.push(
+              `/customer/booking/success?bookingId=${bookingData.id}&ref=${bookingData.booking_reference}&startOtp=${bookingData.start_otp || ''}&payId=${response.razorpay_payment_id}`
+            );
+          } catch (verifyErr: unknown) {
+            setError(verifyErr instanceof Error ? verifyErr.message : 'Payment signature verification failed.');
+            setLoading(false);
+          }
         },
         modal: {
           ondismiss: function () {
@@ -258,10 +279,10 @@ export default function BookingPaymentPage() {
             <div className="p-4 bg-slate-50 rounded-sm border border-slate-200 space-y-1.5 text-xs text-slate-600">
               <div className="flex items-center gap-2 font-semibold font-heading text-slate-900">
                 <ShieldCheck className="w-4 h-4 text-blue-600" />
-                <span>Yetzo-Grade Security & Damage Guarantee</span>
+                <span>Yetzo-Grade Security &amp; Service Guarantee</span>
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Includes ₹10,000 comprehensive property damage coverage, 100% police-verified partners, and free rework if the visit is not 100% satisfactory.
+                Includes 100% police-verified partners, OTP-protected escrow release, and free rework if the visit is not 100% satisfactory.
               </p>
             </div>
 

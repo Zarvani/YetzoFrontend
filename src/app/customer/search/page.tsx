@@ -2,9 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { Search, ArrowLeft, ArrowRight } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { Search, ArrowLeft } from 'lucide-react';
+import { apiClient, extractList } from '@/lib/apiClient';
+import {
+  ServiceCatalogCard,
+  CatalogCategoryItem,
+  CatalogServiceItem,
+  deduplicateCategories,
+  deduplicateServices,
+} from '@/components/service/ServiceCatalogCard';
 
 function CustomerSearchPageContent() {
   const router = useRouter();
@@ -12,8 +18,8 @@ function CustomerSearchPageContent() {
   const initialQuery = searchParams.get('q') || '';
 
   const [query, setQuery] = useState(initialQuery);
-  const [services, setServices] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [services, setServices] = useState<CatalogServiceItem[]>([]);
+  const [categories, setCategories] = useState<CatalogCategoryItem[]>([]);
   const [selectedCat, setSelectedCat] = useState('ALL');
   const [loading, setLoading] = useState(true);
 
@@ -25,11 +31,11 @@ function CustomerSearchPageContent() {
     try {
       setLoading(true);
       const [srvRes, catRes]: any = await Promise.all([
-        apiClient('services/'),
+        apiClient('services/?page_size=100'),
         apiClient('categories/'),
       ]);
-      setServices(srvRes?.data || (Array.isArray(srvRes) ? srvRes : []));
-      setCategories(catRes?.data || (Array.isArray(catRes) ? catRes : []));
+      setServices(deduplicateServices(extractList<CatalogServiceItem>(srvRes)));
+      setCategories(deduplicateCategories(extractList<CatalogCategoryItem>(catRes)));
     } catch (e) {
       console.warn('Catalog fetch note:', e);
     } finally {
@@ -38,8 +44,13 @@ function CustomerSearchPageContent() {
   };
 
   const filteredServices = services.filter((srv) => {
-    const matchesQuery = (srv.name || '').toLowerCase().includes(query.toLowerCase()) ||
-      (srv.description || '').toLowerCase().includes(query.toLowerCase());
+    const q = query.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      (srv.name || '').toLowerCase().includes(q) ||
+      (srv.description || '').toLowerCase().includes(q) ||
+      (srv.category?.name || '').toLowerCase().includes(q) ||
+      (srv.subcategory?.name || '').toLowerCase().includes(q);
     const matchesCat = selectedCat === 'ALL' || srv.category?.slug === selectedCat || srv.category?.name === selectedCat;
     return matchesQuery && matchesCat;
   });
@@ -111,36 +122,9 @@ function CustomerSearchPageContent() {
               <p className="text-xs text-slate-400">Try searching for AC, cleaning, or plumbing.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredServices.map((srv) => (
-                <Link
-                  key={srv.id}
-                  href={`/customer/booking?serviceId=${srv.id}`}
-                  className="bg-white border border-slate-200 hover:border-[#2563EB] p-4 rounded-2xl shadow-sm transition flex flex-col justify-between group"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-extrabold text-sm text-slate-900 group-hover:text-[#2563EB] transition">
-                        {srv.name}
-                      </span>
-                      <span className="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded shrink-0">
-                        ₹{srv.pricing_rules?.[0]?.base_price || 499}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                      {srv.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-[11px] text-slate-400 font-medium">
-                      {srv.category?.name || 'Home Care'}
-                    </span>
-                    <span className="font-bold text-[#2563EB] flex items-center gap-1 group-hover:translate-x-1 transition">
-                      Book Now <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
+                <ServiceCatalogCard key={srv.id} service={srv} />
               ))}
             </div>
           )}

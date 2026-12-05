@@ -147,18 +147,25 @@ function BookingSuccessPageContent() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-heading font-medium text-sm text-slate-900">Verified Yetzo Pro</h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded-sm border border-amber-200">
-                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                  4.9 (1,420+ visits)
-                </span>
+                <h3 className="font-heading font-medium text-sm text-slate-900">
+                  {booking?.assigned_professional?.user?.first_name
+                    ? `${booking.assigned_professional.user.first_name} ${booking.assigned_professional.user.last_name || ''}`.trim()
+                    : 'Assigning Verified Partner'}
+                </h3>
+                {booking?.assigned_professional?.rating && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded-sm border border-amber-200">
+                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                    {booking.assigned_professional.rating}
+                    {booking.assigned_professional.total_jobs_completed ? ` (${booking.assigned_professional.total_jobs_completed} visits)` : ''}
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Police Verified · Uniform & ID Badge · Bodycam Equipped
+                Police Verified · Uniform &amp; ID Badge · SOP Trained
               </p>
               <div className="flex items-center gap-2 mt-1 text-[11px] text-blue-700 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
-                <span>Arriving in approx 11 mins</span>
+                <span>{booking?.assigned_professional ? 'Partner assigned — live GPS active' : 'Dispatching nearest available partner'}</span>
               </div>
             </div>
           </div>
@@ -285,7 +292,9 @@ function BookingSuccessPageContent() {
                   : 'Assigned pro phone will appear once dispatched'}
               </p>
               <p className="text-[11px] text-sky-400 font-mono font-bold tracking-wider">
-                {callActive ? `Active Call: ${formatCallTime(callDuration)}` : 'Connecting...'}
+                {booking?.assigned_professional?.user?.phone
+                  ? (callActive ? `Relay Ready (${formatCallTime(callDuration)})` : 'Connecting...')
+                  : 'Waiting for partner assignment'}
               </p>
             </div>
 

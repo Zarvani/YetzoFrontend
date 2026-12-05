@@ -3,10 +3,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { 
-  MapPin, Zap, ShieldCheck, Award, Star, ArrowRight 
+  MapPin, Zap, ShieldCheck, Award 
 } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { apiClient } from '@/lib/apiClient';
+import { ServiceCatalogCard } from '@/components/service/ServiceCatalogCard';
 
 interface PageProps {
   params: Promise<{ area: string }>;
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const title = `Instant House Help & Chores in ${zone.name} | Yetzo 15-Min SLA`;
-  const description = `Book verified doorstep home services dispatched from ${zone.name} dark-cluster. Dispatched in 15 minutes with ₹10,000 damage warranty.`;
+  const description = `Book verified doorstep home services dispatched from ${zone.name} dark-cluster. Dispatched in 15 minutes with 30-day rework guarantee.`;
 
   return {
     title,
@@ -128,7 +129,7 @@ export default async function AreaDetailPage({ params }: PageProps) {
             </span>
             <span className="flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-amber-400" />
-              ₹10,000 Property Damage Protection
+              30-Day Rework Guarantee
             </span>
           </div>
         </div>
@@ -139,50 +140,10 @@ export default async function AreaDetailPage({ params }: PageProps) {
           Available Services in {zone.name}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {services.map((srv: any) => {
-            const price = srv.starting_price || srv.pricing_rules?.[0]?.base_price || 299;
-            return (
-              <Link 
-                key={srv.id} 
-                href={`/service/${srv.slug}`}
-                className="bg-white border border-slate-200 rounded-sm p-5 hover:border-blue-400 transition group flex flex-col justify-between shadow-xs"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm uppercase tracking-wider font-heading">
-                      {srv.supports_instant ? '15-Min Arrival' : 'Scheduled'}
-                    </span>
-                    {srv.rating && (
-                      <span className="text-xs font-semibold text-amber-600 flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                        {srv.rating}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-base font-bold font-heading text-slate-900 group-hover:text-[#2563EB] transition">
-                    {srv.name}
-                  </h3>
-
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {srv.description}
-                  </p>
-                </div>
-
-                <div className="border-t border-slate-100 pt-3 mt-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-heading">Starts at</span>
-                    <p className="text-base font-bold font-heading text-slate-900">₹{price}</p>
-                  </div>
-                  <span className="text-xs font-bold font-heading text-[#2563EB] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Book Instant</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {services.map((srv: any) => (
+            <ServiceCatalogCard key={srv.id} service={srv} />
+          ))}
         </div>
       </main>
     </div>

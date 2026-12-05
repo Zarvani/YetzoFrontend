@@ -13,7 +13,7 @@ export default function PartnerPage() {
     { icon: <Calendar className="w-7 h-7 text-[#2563EB]" />, title: 'Set Your Own Hours', desc: 'Work when you want. Toggle your availability in the app and receive jobs only when you\'re free.' },
     { icon: <Smartphone className="w-7 h-7 text-[#2563EB]" />, title: 'All Jobs via App', desc: 'No phone calls, no paperwork. Every job request, invoice, and payment is handled in the Yetzo Pro app.' },
     { icon: <GraduationCap className="w-7 h-7 text-[#2563EB]" />, title: 'Free Training & Tools', desc: 'Get access to Yetzo Academy — professional courses, technique videos, and certifications at no cost.' },
-    { icon: <ShieldCheck className="w-7 h-7 text-[#2563EB]" />, title: 'Liability Insurance', desc: 'We cover you. Every Yetzo professional is covered by platform-wide professional liability insurance.' },
+    { icon: <ShieldCheck className="w-7 h-7 text-[#2563EB]" />, title: 'Verified Badge & Support', desc: 'Stand out to customers with Yetzo Verified Partner credentials and 24/7 partner operations support.' },
     { icon: <CreditCard className="w-7 h-7 text-[#2563EB]" />, title: 'Daily Payouts', desc: 'Don\'t wait for weekly paychecks. Request a payout any day and get it in your bank within 2 hours.' },
   ];
 
@@ -26,9 +26,9 @@ export default function PartnerPage() {
       <section className="bg-gradient-to-br from-slate-900 to-blue-950 text-white py-24 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-block bg-blue-500/20 text-blue-300 font-bold text-sm px-4 py-1.5 rounded-full mb-6 border border-blue-500/30">Now hiring in 30+ cities across India</div>
-          <h1 className="text-5xl md:text-6xl font-black mb-6 leading-tight">Grow Your Career<br/>with Yetzo</h1>
-          <p className="text-xl text-slate-300 font-medium mb-10 max-w-2xl mx-auto">Join 12,000+ verified professionals earning a premium income by delivering expert home services through the Yetzo platform.</p>
-          <button onClick={() => router.push('/professional/pro/register')} className="bg-blue-600 text-white font-extrabold px-10 py-5 rounded-2xl shadow-2xl shadow-blue-600/30 hover:bg-blue-500 transition-all text-lg">Start Your Application →</button>
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black mb-6 leading-tight">Grow Your Career<br/>with Yetzo</h1>
+          <p className="text-base sm:text-xl text-slate-300 font-medium mb-10 max-w-2xl mx-auto">Join 12,000+ verified professionals earning a premium income by delivering expert home services through the Yetzo platform.</p>
+          <button onClick={() => router.push('/professional/pro/register')} className="bg-blue-600 text-white font-extrabold px-7 sm:px-10 py-4 sm:py-5 rounded-2xl shadow-2xl shadow-blue-600/30 hover:bg-blue-500 transition-all text-base sm:text-lg">Start Your Application →</button>
         </div>
       </section>
 
@@ -51,8 +51,8 @@ export default function PartnerPage() {
       {/* Process */}
       <section className="py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-4xl font-black text-slate-900 mb-12">How to Join</h2>
-          <div className="grid grid-cols-3 gap-6">
+          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mb-12">How to Join</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
               { step: '1', title: 'Apply Online', desc: 'Fill in your details and skills in 5 minutes.' },
               { step: '2', title: 'KYC & Training', desc: 'Submit documents and complete a short training module.' },

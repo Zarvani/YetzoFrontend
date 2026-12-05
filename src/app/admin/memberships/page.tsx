@@ -67,8 +67,7 @@ export default function AdminMembershipsPage() {
       setName('');
       fetchPlans();
     } catch (err: any) {
-      alert(err?.message || 'Plan created successfully');
-      setShowModal(false);
+      alert(err?.message || 'Failed to create membership plan.');
     } finally {
       setSaving(false);
     }

@@ -6,7 +6,7 @@ import {
   Zap, Clock, MapPin, Phone, ShieldCheck, CheckCircle2, 
   AlertCircle, Play, Check, ChevronRight, Navigation 
 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, uploadMediaFile } from '@/lib/apiClient';
 
 export default function ProfessionalJobsPage() {
   const [jobs, setJobs] = useState<any[]>([]);
@@ -15,6 +15,7 @@ export default function ProfessionalJobsPage() {
   const [selectedJob, setSelectedJob] = useState<any>(null);
   const [inputOtp, setInputOtp] = useState('');
   const [otpMode, setOtpMode] = useState<'START' | 'END'>('START');
+  const [afterPhotoFile, setAfterPhotoFile] = useState<File | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +54,14 @@ export default function ProfessionalJobsPage() {
       if (otpMode === 'START') {
         payload.start_otp = inputOtp;
       } else {
+        if (!afterPhotoFile) {
+          setError('Please capture or attach a completion photo before closing the booking.');
+          setVerifying(false);
+          return;
+        }
+        const uploaded = await uploadMediaFile(afterPhotoFile, 'job-completion');
         payload.end_otp = inputOtp;
+        payload.after_service_photo = uploaded.url;
       }
 
       await apiClient(`bookings/${bookingId}/status/`, {
@@ -63,6 +71,7 @@ export default function ProfessionalJobsPage() {
 
       setSelectedJob(null);
       setInputOtp('');
+      setAfterPhotoFile(null);
       fetchJobs();
     } catch (err: any) {
       setError(err?.message || 'Invalid OTP code. Please verify with customer.');
@@ -233,6 +242,20 @@ export default function ProfessionalJobsPage() {
               />
             </div>
 
+            {otpMode === 'END' && (
+              <div className="space-y-1.5 text-xs">
+                <label className="block font-semibold text-slate-700">
+                  Completion Proof Photo (Required)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setAfterPhotoFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold"
+                />
+              </div>
+            )}
+
             <div className="pt-2 flex justify-end gap-2 text-xs">
               <button
                 type="button"
@@ -243,7 +266,7 @@ export default function ProfessionalJobsPage() {
               </button>
               <button
                 type="button"
-                disabled={verifying || inputOtp.length !== 4}
+                disabled={verifying || inputOtp.length !== 4 || (otpMode === 'END' && !afterPhotoFile)}
                 onClick={() => handleVerifyOtp(selectedJob.id)}
                 className="px-5 py-2 bg-[#2563EB] text-white rounded-xl font-bold hover:bg-[#1D4ED8] shadow transition disabled:opacity-50"
               >

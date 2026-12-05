@@ -57,10 +57,16 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
       headers.set('Authorization', `Bearer ${accessToken}`);
     }
 
-    let rawBody: string | undefined;
+    let rawBody: string | ArrayBuffer | undefined;
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      const bodyText = await req.text();
-      if (bodyText) rawBody = bodyText;
+      const contentType = req.headers.get('content-type') || '';
+      if (contentType.includes('multipart/form-data')) {
+        const buf = await req.arrayBuffer();
+        if (buf.byteLength > 0) rawBody = buf;
+      } else {
+        const bodyText = await req.text();
+        if (bodyText) rawBody = bodyText;
+      }
     }
 
     const doFetch = async (authHeaders: Headers) => {
@@ -102,7 +108,11 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
       }
     }
 
-    if ((response.status === 429 || response.status >= 500) && req.method === 'GET' && subPath.includes('services')) {
+    if (
+      (response.status === 429 || response.status >= 500) &&
+      req.method === 'GET' &&
+      (subPath === 'v1/services' || subPath === 'v1/services/services')
+    ) {
       try {
         const cachePath = path.join(process.cwd(), 'public', 'services_catalog.json');
         if (fs.existsSync(cachePath)) {

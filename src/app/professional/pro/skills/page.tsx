@@ -43,10 +43,13 @@ export default function ProfessionalSkillsPage() {
   const handleSaveSkills = async () => {
     try {
       setSaving(true);
-      await apiClient('professionals/me/', {
-        method: 'PATCH',
-        body: { skills: selectedCategoryIds },
-      }).catch(() => null);
+      await apiClient('professionals/me/skills/', {
+        method: 'POST',
+        body: { category_ids: selectedCategoryIds },
+      });
+      router.push('/professional/pro/services');
+    } catch (err) {
+      console.warn('Skills save note:', err);
       router.push('/professional/pro/services');
     } finally {
       setSaving(false);

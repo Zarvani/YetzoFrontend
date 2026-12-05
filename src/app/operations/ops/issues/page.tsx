@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertCircle, RefreshCw, Star, ShieldCheck, Loader2 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, extractList } from '@/lib/apiClient';
 
 export default function OpsIssuesPage() {
   const router = useRouter();
@@ -21,8 +21,8 @@ export default function OpsIssuesPage() {
         apiClient('reviews/warranty/claims/').catch(() => []),
         apiClient('reviews/').catch(() => []),
       ]);
-      setClaims(Array.isArray(claimsRes) ? claimsRes : claimsRes?.results || []);
-      const reviewList = Array.isArray(reviewsRes) ? reviewsRes : reviewsRes?.results || [];
+      setClaims(extractList(claimsRes));
+      const reviewList = extractList<any>(reviewsRes);
       setReviews(reviewList.filter((r: any) => r.rating <= 3));
     } catch (e) {
       console.warn('Issues fetch error:', e);

@@ -230,7 +230,7 @@ function OpsBookingDetailContent() {
                   Phone: {booking.assigned_professional.user.phone}
                 </div>
                 <div className="text-slate-600 text-[11px]">
-                  Rating: ★ {booking.assigned_professional.rating || '4.9'} • Certified Partner
+                  Rating: ★ {booking.assigned_professional.rating ?? '0.0'} • Certified Partner
                 </div>
               </div>
             ) : (

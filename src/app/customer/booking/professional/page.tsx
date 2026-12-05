@@ -135,10 +135,10 @@ function BookingProfessionalContent() {
                         <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
                           <span className="flex items-center gap-0.5 font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
                             <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                            {pro.rating || '4.9'}
+                            {pro.rating ?? '0.0'}
                           </span>
                           <span>•</span>
-                          <span>{pro.total_jobs_completed || '120'}+ bookings</span>
+                          <span>{pro.total_jobs_completed ?? 0} bookings</span>
                         </div>
                       </div>
                     </div>

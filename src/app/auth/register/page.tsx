@@ -131,7 +131,7 @@ export default function CustomerSignupPage() {
                 />
               </div>
               <p className="text-[10px] text-slate-400 mt-1">
-                We will send an instant 4-digit SMS OTP for passwordless login.
+                We will send an instant 6-digit SMS OTP for passwordless login.
               </p>
             </div>
 

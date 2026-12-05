@@ -19,33 +19,44 @@ export default function AdminPricingPage() {
   const [showModal, setShowModal] = useState(false);
   const [ruleName, setRuleName] = useState('');
   const [basePrice, setBasePrice] = useState('499');
+  const [services, setServices] = useState<Array<{ id: string; name: string }>>([]);
+  const [cities, setCities] = useState<Array<{ id: string; name: string }>>([]);
+  const [selectedServiceId, setSelectedServiceId] = useState('');
+  const [selectedCityId, setSelectedCityId] = useState('');
   const [saving, setSaving] = useState(false);
 
   const fetchPricingRules = async () => {
     try {
       setLoading(true);
-      const [servicePricing, taxRules]: any = await Promise.all([
+      const [servicePricing, taxRules, srvRes, cityRes]: any = await Promise.all([
         apiClient('pricing/service-pricing/').catch(() => []),
         apiClient('pricing/tax-rules/').catch(() => []),
+        apiClient('services/?page_size=100').catch(() => []),
+        apiClient('locations/cities/').catch(() => []),
       ]);
 
       const spList = Array.isArray(servicePricing) ? servicePricing : servicePricing?.results || [];
       const trList = Array.isArray(taxRules) ? taxRules : taxRules?.results || [];
+      const srvList = Array.isArray(srvRes) ? srvRes : srvRes?.results || [];
+      const cityList = Array.isArray(cityRes) ? cityRes : cityRes?.results || [];
+      setServices(srvList);
+      setCities(cityList);
+      if (srvList.length > 0 && !selectedServiceId) setSelectedServiceId(srvList[0].id);
 
       const dynamicRules: PricingRuleItem[] = [
         {
           id: 'pr-stacking',
           name: 'Yetzo Task Stacking Discount (Multi-Chore)',
           rule_type: 'BUNDLE_DISCOUNT',
-          discount_or_multiplier: '15% FLAT OFF',
+          discount_or_multiplier: '10% FLAT OFF',
           condition: 'Automatically applied when 2+ chores are booked in single session',
           active: true,
         },
         {
           id: 'pr-club',
-          name: 'Yetzo Club Plus Membership Privilege',
+          name: 'Yetzo Club VIP Membership Privilege',
           rule_type: 'MEMBERSHIP_BENEFIT',
-          discount_or_multiplier: '10% FLAT OFF + Free Cancellation',
+          discount_or_multiplier: '10% FLAT OFF + Zero Platform Fee',
           condition: 'Active Yetzo Club subscriber checkout',
           active: true,
         },
@@ -85,19 +96,49 @@ export default function AdminPricingPage() {
     fetchPricingRules();
   }, []);
 
-  const toggleRule = (id: string) => {
+  const toggleRule = async (id: string) => {
+    const target = rules.find((r) => r.id === id);
+    if (!target) return;
+    const nextActive = !target.active;
+    if (target.rule_type === 'BASE_PRICING') {
+      try {
+        await apiClient(`pricing/service-pricing/${id}/`, {
+          method: 'PATCH',
+          body: { is_active: nextActive },
+        });
+      } catch (err: any) {
+        alert(err?.message || 'Failed to update pricing rule');
+        return;
+      }
+    } else if (target.rule_type === 'STATUTORY_TAX') {
+      try {
+        await apiClient(`pricing/tax-rules/${id}/`, {
+          method: 'PATCH',
+          body: { is_active: nextActive },
+        });
+      } catch (err: any) {
+        alert(err?.message || 'Failed to update tax rule');
+        return;
+      }
+    }
     setRules((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r))
+      prev.map((r) => (r.id === id ? { ...r, active: nextActive } : r))
     );
   };
 
   const handleCreateRule = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedServiceId) {
+      alert('Please select a service for this pricing rule.');
+      return;
+    }
     try {
       setSaving(true);
       await apiClient('pricing/service-pricing/', {
         method: 'POST',
         body: {
+          service: selectedServiceId,
+          city: selectedCityId || null,
           base_price: Number(basePrice),
           is_active: true,
         },
@@ -106,8 +147,7 @@ export default function AdminPricingPage() {
       setRuleName('');
       fetchPricingRules();
     } catch (err: any) {
-      alert(err?.message || 'Pricing rule saved locally');
-      setShowModal(false);
+      alert(err?.message || 'Failed to save pricing rule');
     } finally {
       setSaving(false);
     }
@@ -206,11 +246,39 @@ export default function AdminPricingPage() {
 
             <form onSubmit={handleCreateRule} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Rule Name</label>
+                <label className="block text-slate-700 font-medium mb-1">Service *</label>
+                <select
+                  required
+                  value={selectedServiceId}
+                  onChange={(e) => setSelectedServiceId(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded text-xs focus:outline-none focus:border-[#2563EB] bg-white"
+                >
+                  <option value="">Select Service</option>
+                  {services.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">City (Optional — Leave blank for Pan-India)</label>
+                <select
+                  value={selectedCityId}
+                  onChange={(e) => setSelectedCityId(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded text-xs focus:outline-none focus:border-[#2563EB] bg-white"
+                >
+                  <option value="">Pan-India Default</option>
+                  {cities.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-medium mb-1">Rule Label (Note)</label>
                 <input
                   type="text"
-                  required
-                  placeholder="e.g. South Delhi Deep Cleaning Surge"
+                  placeholder="e.g. South Delhi Deep Cleaning Rate"
                   value={ruleName}
                   onChange={(e) => setRuleName(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded text-xs focus:outline-none focus:border-[#2563EB]"

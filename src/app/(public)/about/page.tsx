@@ -6,16 +6,16 @@ import { ShieldCheck, CircleDollarSign, Zap, Award } from 'lucide-react';
 export default function AboutPage() {
   const router = useRouter();
   const stats = [
-    { number: '5 Lakh+', label: 'Happy Customers' },
-    { number: '12,000+', label: 'Verified Professionals' },
-    { number: '30+', label: 'Cities Covered' },
-    { number: '4.82★', label: 'Average Rating' },
+    { number: '15 Min', label: 'Instant Dispatch Target' },
+    { number: '100%', label: 'KYC & Police Verified' },
+    { number: '30-Day', label: 'Rework Warranty' },
+    { number: 'Fixed', label: 'Upfront Transparent Rates' },
   ];
   const values = [
-    { icon: <ShieldCheck className="w-7 h-7 text-[#2563EB]" />, title: 'Trust & Safety', desc: 'Every professional is background-verified, trained, and insured before they enter your home.' },
+    { icon: <ShieldCheck className="w-7 h-7 text-[#2563EB]" />, title: 'Trust & Safety', desc: 'Every professional is background-verified and SOP-trained before they enter your home.' },
     { icon: <CircleDollarSign className="w-7 h-7 text-[#2563EB]" />, title: 'Transparent Pricing', desc: 'No hidden charges. What you see is what you pay. Dynamic pricing shown upfront.' },
     { icon: <Zap className="w-7 h-7 text-[#2563EB] fill-[#2563EB]" />, title: 'Yetzo Instant', desc: 'Need someone right now? Our Instant mode dispatches a professional to you within 15 minutes.' },
-    { icon: <Award className="w-7 h-7 text-[#2563EB]" />, title: 'Service Guarantee', desc: '₹10,000 complimentary damage protection on all services. Not satisfied? We fix it for free.' },
+    { icon: <Award className="w-7 h-7 text-[#2563EB]" />, title: 'Service Guarantee', desc: '30-day rework guarantee on eligible services. Not satisfied? Our team will make it right.' },
   ];
 
   return (

@@ -50,7 +50,7 @@ export default function OffersPage() {
               <Tag className="w-6 h-6" />
             </div>
             <h3 className="font-heading font-medium text-slate-900 text-base">No active seasonal offers</h3>
-            <p className="text-slate-500 text-xs">Standard 15% task stacking discount is permanently active during checkout!</p>
+            <p className="text-slate-500 text-xs">Standard 10% task stacking discount is permanently active during checkout!</p>
           </div>
         ) : coupons.map((coupon: any) => (
           <div key={coupon.id} className="bg-white p-5 rounded-3xl border-2 border-dashed border-slate-200 relative overflow-hidden">

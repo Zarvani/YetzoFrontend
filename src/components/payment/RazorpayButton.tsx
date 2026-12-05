@@ -85,11 +85,32 @@ export function RazorpayButton({ bookingId, amount }: RazorpayButtonProps) {
         name: "Yetzo Services",
         description: "Service Booking Payment",
         order_id: provider_order_id,
-        handler: async function (payResponse: { razorpay_payment_id: string }) {
-          setFeedback({ type: 'success', message: "Payment Successful! Redirecting..." });
-          setTimeout(() => {
-            router.push(`/customer/booking/success?bookingId=${bookingId}&payId=${payResponse.razorpay_payment_id}`);
-          }, 1500);
+        handler: async function (payResponse: {
+          razorpay_payment_id: string;
+          razorpay_order_id?: string;
+          razorpay_signature?: string;
+        }) {
+          try {
+            await apiClient('payments/verify/', {
+              method: 'POST',
+              body: {
+                booking_id: bookingId,
+                razorpay_order_id: payResponse.razorpay_order_id || provider_order_id,
+                razorpay_payment_id: payResponse.razorpay_payment_id,
+                razorpay_signature: payResponse.razorpay_signature,
+              },
+            });
+            setFeedback({ type: 'success', message: "Payment Verified & Confirmed! Redirecting..." });
+            setTimeout(() => {
+              router.push(`/customer/booking/success?bookingId=${bookingId}&payId=${payResponse.razorpay_payment_id}`);
+            }, 1000);
+          } catch (err: unknown) {
+            setFeedback({
+              type: 'error',
+              message: err instanceof Error ? err.message : 'Payment verification failed.',
+            });
+            setIsLoading(false);
+          }
         },
         modal: {
           ondismiss: function () {

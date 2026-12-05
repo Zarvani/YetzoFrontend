@@ -32,7 +32,7 @@ export default function OpsBookingsPage() {
     try {
       setLoading(true);
       const res: any = await apiClient('bookings/');
-      const list = Array.isArray(res) ? res : res?.results || [];
+      const list = Array.isArray(res) ? res : res?.data || res?.results || [];
       setBookings(list);
     } catch (err) {
       console.warn('Ops bookings fetch error:', err);

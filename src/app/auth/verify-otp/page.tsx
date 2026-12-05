@@ -68,13 +68,21 @@ function VerifyOtpContent() {
       const data = await res.json();
       
       if (res.ok && data.success) {
+        window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: true } }));
         const rawRole = data.user?.role;
         const roleName = (typeof rawRole === 'string' ? rawRole : rawRole?.name || 'CUSTOMER').toUpperCase();
+        const nextUrl = searchParams?.get('next') || searchParams?.get('redirect');
+        if (nextUrl && nextUrl.startsWith('/')) {
+          router.push(nextUrl);
+          return;
+        }
 
         // Redirect based on role
-        if (roleName === 'PROFESSIONAL') {
+        if (roleName === 'PROFESSIONAL' || roleName === 'PARTNER') {
           router.push('/professional/pro');
-        } else if (['ADMIN', 'SUPER_ADMIN', 'DISPATCHER', 'OPS', 'SUPPORT'].includes(roleName)) {
+        } else if (['ADMIN', 'SUPER_ADMIN', 'KYC_MANAGER', 'FINANCE'].includes(roleName)) {
+          router.push('/admin');
+        } else if (['DISPATCHER', 'OPS', 'OPERATIONS_MANAGER', 'SUPPORT', 'CUSTOMER_SUPPORT'].includes(roleName)) {
           router.push('/operations/ops');
         } else {
           router.push('/customer/home');
