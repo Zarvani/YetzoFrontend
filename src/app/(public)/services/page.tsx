@@ -16,22 +16,27 @@ function ServicesPageContent() {
   const initialCategory = searchParams.get('category') || 'all';
 
   const [categories, setCategories] = useState<CatalogCategoryItem[]>([]);
+  const [subcategories, setSubcategories] = useState<any[]>([]);
   const [services, setServices] = useState<CatalogServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
+  const [activeSubcategory, setActiveSubcategory] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     let active = true;
     Promise.all([
       apiClient('categories/').catch(() => ({ results: [] })),
-      apiClient('services/?page_size=100').catch(() => ({ results: [] })),
+      apiClient('subcategories/?page_size=300').catch(() => ({ results: [] })),
+      apiClient('services/?page_size=250').catch(() => ({ results: [] })),
     ])
-      .then(([catData, srvData]) => {
+      .then(([catData, subData, srvData]) => {
         if (!active) return;
         const cats = deduplicateCategories(extractList<CatalogCategoryItem>(catData));
+        const subs = extractList<any>(subData);
         const srvs = deduplicateServices(extractList<CatalogServiceItem>(srvData));
         setCategories(cats);
+        setSubcategories(subs);
         setServices(srvs);
 
         if (initialCategory !== 'all') {
@@ -53,11 +58,19 @@ function ServicesPageContent() {
     };
   }, [initialCategory]);
 
+  const visibleSubcategories = subcategories.filter(
+    (sc) => activeCategory === 'all' || String(sc.category) === String(activeCategory)
+  );
+
   const filtered = services.filter((s) => {
     const matchesCat =
       activeCategory === 'all' ||
       s.category?.id === activeCategory ||
       s.category?.slug === activeCategory;
+    const matchesSub =
+      activeSubcategory === 'all' ||
+      s.subcategory?.id === activeSubcategory ||
+      s.subcategory?.slug === activeSubcategory;
     const q = searchTerm.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -65,7 +78,7 @@ function ServicesPageContent() {
       (s.description || '').toLowerCase().includes(q) ||
       (s.category?.name || '').toLowerCase().includes(q) ||
       (s.subcategory?.name || '').toLowerCase().includes(q);
-    return matchesCat && matchesSearch;
+    return matchesCat && matchesSub && matchesSearch;
   });
 
   return (
@@ -101,7 +114,10 @@ function ServicesPageContent() {
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
             <button
               type="button"
-              onClick={() => setActiveCategory('all')}
+              onClick={() => {
+                setActiveCategory('all');
+                setActiveSubcategory('all');
+              }}
               className={`px-4 py-2 rounded-full text-xs font-medium transition flex items-center gap-2 shrink-0 ${
                 activeCategory === 'all'
                   ? 'bg-[#2563EB] text-white shadow-sm'
@@ -109,13 +125,16 @@ function ServicesPageContent() {
               }`}
             >
               <Sparkles className={`w-3.5 h-3.5 ${activeCategory === 'all' ? 'text-white' : 'text-[#2563EB]'}`} />
-              <span>All Services ({services.length})</span>
+              <span>All Categories ({categories.length})</span>
             </button>
             {categories.map((cat) => (
               <button
                 type="button"
                 key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
+                onClick={() => {
+                  setActiveCategory(cat.id);
+                  setActiveSubcategory('all');
+                }}
                 className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition shrink-0 ${
                   activeCategory === cat.id
                     ? 'bg-[#2563EB] text-white shadow-sm'
@@ -125,6 +144,48 @@ function ServicesPageContent() {
                 {cat.name}
               </button>
             ))}
+          </div>
+        )}
+
+        {/* Subcategory Filter Chips & Responsive Preview */}
+        {!loading && activeCategory !== 'all' && visibleSubcategories.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {visibleSubcategories.map((sc) => {
+              const selected = activeSubcategory === sc.id;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => setActiveSubcategory(selected ? 'all' : sc.id)}
+                  className={`text-left bg-white rounded-sm border overflow-hidden transition group ${
+                    selected ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20' : 'border-slate-200 hover:border-blue-300'
+                  }`}
+                >
+                  {sc.image_url && (
+                    <div className="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                      <img
+                        src={sc.image_url}
+                        srcSet={
+                          sc.image_srcset?.mobile && sc.image_srcset?.tablet && sc.image_srcset?.desktop
+                            ? `${sc.image_srcset.mobile} 400w, ${sc.image_srcset.tablet} 800w, ${sc.image_srcset.desktop} 1200w`
+                            : undefined
+                        }
+                        sizes="(max-width: 640px) 50vw, 20vw"
+                        alt={sc.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                  )}
+                  <div className="p-2.5">
+                    <div className="text-[11px] font-semibold font-heading text-slate-900 line-clamp-2">{sc.name}</div>
+                    {typeof sc.services_count === 'number' && (
+                      <div className="text-[10px] text-slate-500 mt-0.5">{sc.services_count} service{sc.services_count === 1 ? '' : 's'}</div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
 

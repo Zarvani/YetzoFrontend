@@ -13,7 +13,7 @@ import {
 import { apiClient } from '@/lib/apiClient';
 import { useLocationStore } from '@/store/useLocationStore';
 import { useBookingStore } from '@/store/useBookingStore';
-import { ServiceCatalogCard } from '@/components/service/ServiceCatalogCard';
+import { ServiceCatalogCard, CategoryCatalogCard } from '@/components/service/ServiceCatalogCard';
 
 const renderChoreIcon = (name: string = '') => {
   const n = name.toLowerCase();
@@ -35,6 +35,7 @@ export default function Homepage() {
   const [selectedChores, setSelectedChores] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<'instant' | 'later' | 'recurring'>('instant');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [showAllCategories, setShowAllCategories] = useState<boolean>(false);
   const [liveServices, setLiveServices] = useState<any[]>([]);
   const [liveCategories, setLiveCategories] = useState<any[]>([]);
   const [liveReviews, setLiveReviews] = useState<any[]>([]);
@@ -282,7 +283,72 @@ export default function Homepage() {
         </div>
       </section>
 
-      {/* 02. Explore Categories & Live Services */}
+      {/* 02. Browse by Category (Visual Image Cards right after Hero) */}
+      <section id="categories" className="py-14 sm:py-16 border-b border-slate-200 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[#2563EB] font-bold font-heading">
+                {liveCategories.length > 0 ? `${liveCategories.length} Service Categories` : 'Service Categories'}
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-[200] font-heading text-slate-900 tracking-tight mt-1">
+                Browse by Category
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 font-body mt-1">
+                Pick any home service category to view all sub-services, transparent rates, and instant booking slots.
+              </p>
+            </div>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition font-heading uppercase tracking-wider shrink-0"
+            >
+              <span>All Categories</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {loadingServices ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
+              {Array.from({ length: 12 }).map((_, idx) => (
+                <div key={idx} className="bg-slate-50 border border-slate-200 rounded-sm overflow-hidden animate-pulse">
+                  <div className="aspect-[4/3] bg-slate-200/70" />
+                  <div className="p-3 space-y-2">
+                    <div className="h-3.5 bg-slate-200 rounded-sm w-4/5" />
+                    <div className="h-2.5 bg-slate-100 rounded-sm w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : liveCategories.length > 0 ? (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
+                {(showAllCategories ? liveCategories : liveCategories.slice(0, 12)).map((cat: any) => (
+                  <CategoryCatalogCard key={cat.id} category={cat} />
+                ))}
+              </div>
+
+              {liveCategories.length > 12 && (
+                <div className="text-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCategories((prev) => !prev)}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 hover:border-[#2563EB] text-slate-800 hover:text-[#2563EB] text-xs uppercase tracking-wider font-semibold font-heading rounded-sm transition"
+                  >
+                    <span>
+                      {showAllCategories
+                        ? 'Show Top 12 Categories'
+                        : `View All ${liveCategories.length} Categories`}
+                    </span>
+                    <ArrowRight className={`w-3.5 h-3.5 transition-transform ${showAllCategories ? '-rotate-90' : ''}`} />
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* 03. Explore Categories & Live Services */}
       <section id="services" className="py-16 sm:py-20 border-b border-slate-200 bg-slate-50/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
@@ -378,12 +444,26 @@ export default function Homepage() {
             </div>
           ) : (
             /* Service Cards Grid loaded live from PostgreSQL */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {liveServices
-                .filter((s: any) => activeCategory === 'all' || s.category?.id === activeCategory || s.category?.slug === activeCategory || s.category === activeCategory)
-                .map((service: any) => (
-                  <ServiceCatalogCard key={service.id} service={service} />
-                ))}
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {liveServices
+                  .filter((s: any) => activeCategory === 'all' || s.category?.id === activeCategory || s.category?.slug === activeCategory || s.category === activeCategory)
+                  .slice(0, activeCategory === 'all' ? 12 : 50)
+                  .map((service: any) => (
+                    <ServiceCatalogCard key={service.id} service={service} />
+                  ))}
+              </div>
+              {activeCategory === 'all' && liveServices.length > 12 && (
+                <div className="text-center">
+                  <Link
+                    href="/services"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 hover:border-blue-400 text-slate-800 text-xs uppercase tracking-wider font-semibold font-heading rounded-sm shadow-xs transition"
+                  >
+                    <span>Explore All {liveServices.length} Services &amp; 99 Subcategories</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#2563EB]" />
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 

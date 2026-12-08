@@ -25,7 +25,7 @@ export default function InstantDispatchPage() {
   useEffect(() => {
     let active = true;
     fetchCities();
-    apiClient('services/?page_size=100')
+    apiClient('services/?page_size=250')
       .then((res) => {
         if (!active) return;
         const list = deduplicateServices(extractList<CatalogServiceItem>(res));

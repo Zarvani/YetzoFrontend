@@ -18,7 +18,7 @@ export default function ProfessionalSkillsPage() {
     const fetchCats = async () => {
       try {
         setLoading(true);
-        const res: any = await apiClient('categories/');
+        const res: any = await apiClient('categories/?page_size=250');
         const list = Array.isArray(res) ? res : res?.results || [];
         setCategories(list);
         if (list.length > 0) {
@@ -100,7 +100,7 @@ export default function ProfessionalSkillsPage() {
                     <div>
                       <span className="text-xs font-bold text-slate-900 block">{cat.name}</span>
                       <span className="text-[10px] text-slate-500 block mt-0.5">
-                        {cat.services_count || 4} verified services
+                        {cat.services_count ?? 0} verified services
                       </span>
                     </div>
 

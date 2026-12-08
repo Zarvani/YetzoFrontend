@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     // Real Published Services from PostgreSQL database
-    const servicesRes: any = await apiClient('services/?page_size=100');
+    const servicesRes: any = await apiClient('services/?page_size=250');
     const servicesList: any[] = servicesRes?.results || (Array.isArray(servicesRes) ? servicesRes : []);
     serviceRoutes = servicesList.map((service) => ({
       url: `${baseUrl}/service/${service.slug}`,

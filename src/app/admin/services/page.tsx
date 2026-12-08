@@ -8,6 +8,14 @@ interface CategoryItem {
   id: string;
   name: string;
   slug: string;
+  professional_tier?: string;
+}
+
+interface SubcategoryItem {
+  id: string;
+  category: string;
+  name: string;
+  slug: string;
 }
 
 interface ServiceItem {
@@ -20,13 +28,30 @@ interface ServiceItem {
   estimated_duration_minutes?: number;
   duration_minutes?: number;
   category?: { id: string; name: string };
+  subcategory?: { id: string; name: string } | null;
+  category_id?: string;
+  subcategory_id?: string | null;
+  professional_tier?: string;
+  requires_certification?: boolean;
+  image_url?: string;
+  included_items?: string[];
+  excluded_items?: string[];
   is_active?: boolean;
   status?: string;
 }
 
+const PROFESSIONAL_TIERS = [
+  { value: 'HOUSE_HELP', label: 'Regular House Help' },
+  { value: 'SPECIALIST_CLEANER', label: 'Specialist Cleaner' },
+  { value: 'SKILLED_TECHNICIAN', label: 'Skilled Technician' },
+  { value: 'CARE_PROFESSIONAL', label: 'Child / Elderly / Pet Care' },
+  { value: 'MEDICAL_LICENSED', label: 'Licensed Medical / Nursing' },
+];
+
 export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [subcategories, setSubcategories] = useState<SubcategoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -38,27 +63,42 @@ export default function AdminServicesPage() {
   const [newService, setNewService] = useState({
     name: '',
     category_id: '',
+    subcategory_id: '',
     starting_price: 499,
     estimated_duration_minutes: 60,
     description: '',
+    professional_tier: 'HOUSE_HELP',
+    requires_certification: false,
+    image_url: '',
+    included_text: '',
+    excluded_text: '',
     status: 'ACTIVE',
   });
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [servicesRes, catsRes]: [any, any] = await Promise.all([
-        apiClient('services/').catch(() => []),
-        apiClient('services/categories/').catch(() => []),
+      const [servicesRes, catsRes, subsRes]: [any, any, any] = await Promise.all([
+        apiClient('services/?page_size=250').catch(() => []),
+        apiClient('services/categories/?page_size=250').catch(() => []),
+        apiClient('services/subcategories/?page_size=250').catch(() => []),
       ]);
 
       const sList = Array.isArray(servicesRes) ? servicesRes : servicesRes?.results || [];
       const cList = Array.isArray(catsRes) ? catsRes : catsRes?.results || [];
+      const subList = Array.isArray(subsRes) ? subsRes : subsRes?.results || [];
 
       setServices(sList);
       setCategories(cList);
+      setSubcategories(subList);
       if (cList.length > 0 && !newService.category_id) {
-        setNewService((prev) => ({ ...prev, category_id: cList[0].id }));
+        const firstSub = subList.find((sc: SubcategoryItem) => sc.category === cList[0].id);
+        setNewService((prev) => ({
+          ...prev,
+          category_id: cList[0].id,
+          subcategory_id: firstSub?.id || '',
+          professional_tier: cList[0].professional_tier || 'HOUSE_HELP',
+        }));
       }
     } catch (e) {
       console.warn('Services fetch error:', e);
@@ -78,13 +118,20 @@ export default function AdminServicesPage() {
     try {
       setSaving(true);
       const slugVal = newService.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+      const parseLines = (txt: string) => txt.split('\n').map((l) => l.trim()).filter(Boolean);
       const payload = {
         name: newService.name.trim(),
         slug: `${slugVal}-${Date.now().toString().slice(-4)}`,
         category_id: newService.category_id,
+        subcategory_id: newService.subcategory_id || null,
         starting_price: Number(newService.starting_price),
         estimated_duration_minutes: Number(newService.estimated_duration_minutes),
         description: newService.description.trim() || `${newService.name} service package.`,
+        professional_tier: newService.professional_tier,
+        requires_certification: newService.requires_certification,
+        image_url: newService.image_url.trim() || null,
+        included_items: parseLines(newService.included_text),
+        excluded_items: parseLines(newService.excluded_text),
         status: 'ACTIVE',
         supports_instant: true,
         supports_scheduled: true,
@@ -101,9 +148,15 @@ export default function AdminServicesPage() {
       setNewService({
         name: '',
         category_id: categories[0]?.id || '',
+        subcategory_id: '',
         starting_price: 499,
         estimated_duration_minutes: 60,
         description: '',
+        professional_tier: categories[0]?.professional_tier || 'HOUSE_HELP',
+        requires_certification: false,
+        image_url: '',
+        included_text: '',
+        excluded_text: '',
         status: 'ACTIVE',
       });
       setFeedback(`Service "${created.name}" created and published successfully.`);
@@ -122,12 +175,22 @@ export default function AdminServicesPage() {
 
     try {
       setSaving(true);
-      const payload = {
+      const payload: any = {
         name: editingService.name.trim(),
         starting_price: Number(editingService.starting_price || editingService.base_price || 0),
         estimated_duration_minutes: Number(editingService.estimated_duration_minutes || editingService.duration_minutes || 60),
         status: editingService.status || 'ACTIVE',
+        professional_tier: editingService.professional_tier || 'HOUSE_HELP',
+        requires_certification: Boolean(editingService.requires_certification),
+        included_items: editingService.included_items || [],
+        excluded_items: editingService.excluded_items || [],
       };
+      if (editingService.subcategory_id !== undefined) {
+        payload.subcategory_id = editingService.subcategory_id || null;
+      }
+      if (editingService.image_url !== undefined) {
+        payload.image_url = editingService.image_url || null;
+      }
 
       const res: any = await apiClient(`services/admin/services/${editingService.id}/`, {
         method: 'PATCH',
@@ -269,7 +332,7 @@ export default function AdminServicesPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((s) => {
-                  const customerPrice = Number(s.starting_price || s.base_price || 499);
+                  const customerPrice = Number(s.starting_price || s.base_price || 0);
                   const partnerPayout = Math.round(customerPrice * 0.8);
                   const duration = s.estimated_duration_minutes || s.duration_minutes || 45;
                   const isActive = s.status !== 'PAUSED' && s.is_active !== false;
@@ -333,7 +396,7 @@ export default function AdminServicesPage() {
       {/* Modal: Add New Service */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-sm max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white border border-slate-200 rounded-sm max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <span className="text-[10px] uppercase tracking-wider text-blue-600 font-bold font-heading">
@@ -366,21 +429,81 @@ export default function AdminServicesPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-heading uppercase text-slate-600 font-semibold mb-1">
-                  Primary Category *
-                </label>
-                <select
-                  value={newService.category_id}
-                  onChange={(e) => setNewService({ ...newService, category_id: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 bg-white"
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-slate-600 font-semibold mb-1">
+                    Primary Category *
+                  </label>
+                  <select
+                    value={newService.category_id}
+                    onChange={(e) => {
+                      const cid = e.target.value;
+                      const cat = categories.find((x) => x.id === cid);
+                      const firstSub = subcategories.find((sc) => sc.category === cid);
+                      setNewService({
+                        ...newService,
+                        category_id: cid,
+                        subcategory_id: firstSub?.id || '',
+                        professional_tier: cat?.professional_tier || newService.professional_tier,
+                      });
+                    }}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 bg-white"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-slate-600 font-semibold mb-1">
+                    Subcategory
+                  </label>
+                  <select
+                    value={newService.subcategory_id}
+                    onChange={(e) => setNewService({ ...newService, subcategory_id: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 bg-white"
+                  >
+                    <option value="">-- Optional Subcategory --</option>
+                    {subcategories
+                      .filter((sc) => sc.category === newService.category_id)
+                      .map((sc) => (
+                        <option key={sc.id} value={sc.id}>
+                          {sc.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-slate-600 font-semibold mb-1">
+                    Worker Skill Tier
+                  </label>
+                  <select
+                    value={newService.professional_tier}
+                    onChange={(e) => setNewService({ ...newService, professional_tier: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 bg-white"
+                  >
+                    {PROFESSIONAL_TIERS.map((t) => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={newService.requires_certification}
+                      onChange={(e) => setNewService({ ...newService, requires_certification: e.target.checked })}
+                      className="rounded border-slate-300"
+                    />
+                    <span>Requires Trade Certification</span>
+                  </label>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -419,11 +542,38 @@ export default function AdminServicesPage() {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Summary of what is included in this service..."
+                  placeholder="Summary of this service..."
                   value={newService.description}
                   onChange={(e) => setNewService({ ...newService, description: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-emerald-700 font-semibold mb-1">
+                    What&apos;s Included (1 per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder={"Inspection\nDeep cleaning\nPost-work wipe"}
+                    value={newService.included_text}
+                    onChange={(e) => setNewService({ ...newService, included_text: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-rose-700 font-semibold mb-1">
+                    Not Included (1 per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder={"Spare parts\nMasonry work"}
+                    value={newService.excluded_text}
+                    onChange={(e) => setNewService({ ...newService, excluded_text: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600"
+                  />
+                </div>
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
@@ -451,7 +601,7 @@ export default function AdminServicesPage() {
       {/* Modal: Edit Service */}
       {editingService && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-sm max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white border border-slate-200 rounded-sm max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <span className="text-[10px] uppercase tracking-wider text-blue-600 font-bold font-heading">
@@ -521,6 +671,75 @@ export default function AdminServicesPage() {
                       })
                     }
                     className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-slate-600 font-semibold mb-1">
+                    Worker Skill Tier
+                  </label>
+                  <select
+                    value={editingService.professional_tier || 'HOUSE_HELP'}
+                    onChange={(e) => setEditingService({ ...editingService, professional_tier: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 bg-white"
+                  >
+                    {PROFESSIONAL_TIERS.map((t) => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-slate-600 font-semibold mb-1">
+                    Subcategory
+                  </label>
+                  <select
+                    value={editingService.subcategory_id ?? editingService.subcategory?.id ?? ''}
+                    onChange={(e) => setEditingService({ ...editingService, subcategory_id: e.target.value || null })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600 bg-white"
+                  >
+                    <option value="">-- Unassigned --</option>
+                    {subcategories
+                      .filter((sc) => sc.category === (editingService.category_id || editingService.category?.id))
+                      .map((sc) => (
+                        <option key={sc.id} value={sc.id}>{sc.name}</option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-emerald-700 font-semibold mb-1">
+                    What&apos;s Included (1 per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={(editingService.included_items || []).join('\n')}
+                    onChange={(e) =>
+                      setEditingService({
+                        ...editingService,
+                        included_items: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean),
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-heading uppercase text-rose-700 font-semibold mb-1">
+                    Not Included (1 per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={(editingService.excluded_items || []).join('\n')}
+                    onChange={(e) =>
+                      setEditingService({
+                        ...editingService,
+                        excluded_items: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean),
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600"
                   />
                 </div>
               </div>

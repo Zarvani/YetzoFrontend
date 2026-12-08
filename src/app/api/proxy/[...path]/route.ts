@@ -12,6 +12,29 @@ const DJANGO_API_URL = `${BACKEND_HOST}/api`;
 
 const SAFE_RESPONSE_HEADERS = ['content-type', 'cache-control', 'x-yetzo-cache'];
 
+type CachedProxyEntry = {
+  body: string;
+  status: number;
+  contentType: string;
+  expiresAt: number;
+};
+
+const PROXY_PUBLIC_CACHE = new Map<string, CachedProxyEntry>();
+const PROXY_CACHE_TTL_MS = 60_000;
+const PUBLIC_CACHEABLE_PREFIXES = [
+  'v1/services',
+  'v1/categories',
+  'v1/subcategories',
+  'v1/reviews',
+  'v1/locations',
+];
+
+function isPublicCacheablePath(subPath: string): boolean {
+  return PUBLIC_CACHEABLE_PREFIXES.some(
+    (prefix) => subPath === prefix || subPath.startsWith(`${prefix}/`),
+  );
+}
+
 async function refreshAccessToken(refreshToken: string): Promise<string | null> {
   try {
     const res = await fetch(`${DJANGO_API_URL}/v1/auth/refresh/`, {
@@ -69,12 +92,30 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
       }
     }
 
+    const cacheKey = `${subPath}${queryString}`;
+    const hasAuth = Boolean(headers.get('Authorization') || accessToken);
+    if (req.method === 'GET' && !hasAuth && isPublicCacheablePath(subPath)) {
+      const cached = PROXY_PUBLIC_CACHE.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        return new NextResponse(cached.body, {
+          status: cached.status,
+          headers: {
+            'Content-Type': cached.contentType,
+            'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+            'X-Yetzo-Cache': 'Proxy-Memory-HIT',
+          },
+        });
+      }
+    } else if (req.method !== 'GET' && req.method !== 'HEAD') {
+      PROXY_PUBLIC_CACHE.clear();
+    }
+
     const doFetch = async (authHeaders: Headers) => {
       const options: RequestInit = {
         method: req.method,
         headers: authHeaders,
         redirect: 'manual',
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(22000),
       };
       if (rawBody !== undefined) options.body = rawBody;
       return fetch(targetUrl, options);
@@ -135,6 +176,29 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
       const val = response.headers.get(h);
       if (val) responseHeaders.set(h, val);
     });
+
+    if (
+      req.method === 'GET' &&
+      !hasAuth &&
+      response.status === 200 &&
+      isPublicCacheablePath(subPath)
+    ) {
+      const textBody = await response.text();
+      const contentType = response.headers.get('content-type') || 'application/json';
+      PROXY_PUBLIC_CACHE.set(cacheKey, {
+        body: textBody,
+        status: 200,
+        contentType,
+        expiresAt: Date.now() + PROXY_CACHE_TTL_MS,
+      });
+      responseHeaders.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      responseHeaders.set('X-Yetzo-Cache', 'Proxy-Memory-MISS');
+      return new NextResponse(textBody, {
+        status: 200,
+        statusText: response.statusText,
+        headers: responseHeaders,
+      });
+    }
 
     const nextRes = new NextResponse(response.body, {
       status: response.status,

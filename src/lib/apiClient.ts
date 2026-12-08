@@ -60,7 +60,7 @@ export async function apiClient<T>(endpoint: string, options: RequestOptions = {
     headers,
     cache: options.cache,
     credentials: isBrowser ? 'include' : undefined,
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(28000),
     ...(options.next && { next: options.next }),
   };
 

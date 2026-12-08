@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Star, Clock, ShieldCheck, Award, Check, Plus,
-  ArrowRight, Tag, Zap, AlertCircle
+  ArrowRight, Tag, Zap, AlertCircle, XCircle, CheckCircle2
 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { useBookingStore } from '@/store/useBookingStore';
@@ -20,6 +20,7 @@ function ServiceDetailContent() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
   const [cartTotal, setCartTotal] = useState(0);
   const [basePrice, setBasePrice] = useState(0);
 
@@ -46,6 +47,9 @@ function ServiceDetailContent() {
         // Direct fetch from real PostgreSQL database via apiClient
         const payload: any = await apiClient(`services/${slug}/`);
         setData(payload);
+        if (Array.isArray(payload?.variants) && payload.variants.length > 0) {
+          setSelectedVariant(payload.variants[0]);
+        }
         const price = extractPrice(payload);
         setBasePrice(price);
         setCartTotal(price);
@@ -78,7 +82,7 @@ function ServiceDetailContent() {
 
   const toggleAddon = (addon: any) => {
     const newSet = new Set(selectedAddons);
-    const addonPrice = Number(addon.price || 99);
+    const addonPrice = Number(addon.price || 0);
     if (newSet.has(addon.id)) {
       newSet.delete(addon.id);
       setCartTotal(prev => Math.max(basePrice, prev - addonPrice));
@@ -89,12 +93,23 @@ function ServiceDetailContent() {
     setSelectedAddons(newSet);
   };
 
+  const handleSelectVariant = (variant: any) => {
+    setSelectedVariant(variant);
+    const variantPrice = Number(variant?.price || basePrice || 0);
+    const addonsSum = Array.from(selectedAddons).reduce((sum, aid) => {
+      const found = (data?.addons || []).find((a: any) => a.id === aid);
+      return sum + Number(found?.price || 0);
+    }, 0);
+    setBasePrice(variantPrice);
+    setCartTotal(variantPrice + addonsSum);
+  };
+
   const proceedToBooking = () => {
     if (!data) return;
     const store = useBookingStore.getState();
     store.setService({
       id: data.id,
-      name: data.name,
+      name: selectedVariant ? `${data.name} (${selectedVariant.name})` : data.name,
       description: data.description || '',
       pricing_rules: [{ base_price: basePrice }],
       category: { name: data.category?.name || 'Home Service' },
@@ -178,14 +193,20 @@ function ServiceDetailContent() {
           <div className="w-full rounded-sm overflow-hidden border border-slate-200 bg-slate-900 text-white relative shadow-sm">
             <div className="h-64 sm:h-80 w-full relative">
               <img
-                src={resolveMediaUrl(data.image_url, data.category?.image_url || getLocalFallbackImage(data.category?.slug || data.name))}
+                src={resolveMediaUrl(data.image_url, data.subcategory?.image_url || data.category?.image_url || getLocalFallbackImage(data.category?.slug || data.name))}
+                srcSet={
+                  data.image_srcset?.mobile && data.image_srcset?.tablet && data.image_srcset?.desktop
+                    ? `${data.image_srcset.mobile} 400w, ${data.image_srcset.tablet} 800w, ${data.image_srcset.desktop} 1200w`
+                    : undefined
+                }
+                sizes="(max-width: 768px) 100vw, 800px"
                 alt={data.name}
                 onError={(e) => {
                   const target = e.currentTarget;
                   const fb = getLocalFallbackImage(data.category?.slug || data.name);
                   if (!target.src.endsWith(fb)) target.src = fb;
                 }}
-                className="w-full h-full object-cover opacity-65"
+                className="w-full h-full object-cover opacity-75"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
 
@@ -217,7 +238,7 @@ function ServiceDetailContent() {
                       ~{data.estimated_duration_minutes} mins
                     </span>
                   )}
-                  {data.rating && (
+                  {Number(data.rating || 0) > 0 && (
                     <span className="text-slate-300 text-xs flex items-center gap-1 font-medium">
                       <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                       {data.rating} ({data.reviews_count || 0} reviews)
@@ -290,27 +311,102 @@ function ServiceDetailContent() {
 
           {/* Description & Scope from Database */}
           <div className="bg-white border border-slate-200 rounded-sm p-6 space-y-4 shadow-xs">
-            <h3 className="text-base font-semibold font-heading text-slate-900 uppercase tracking-wide">
-              Service Overview & Specifications
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold font-heading text-slate-900 uppercase tracking-wide">
+                Service Overview & Specifications
+              </h3>
+              {data.professional_tier && (
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-sm bg-slate-100 text-slate-700 border border-slate-200">
+                  {String(data.professional_tier).replace(/_/g, ' ')}
+                </span>
+              )}
+            </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-body whitespace-pre-line">
               {data.description}
             </p>
           </div>
 
+          {/* What's Included & What's Not Included (Live from DB) */}
+          {((Array.isArray(data.included_items) && data.included_items.length > 0) ||
+            (Array.isArray(data.excluded_items) && data.excluded_items.length > 0)) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {Array.isArray(data.included_items) && data.included_items.length > 0 && (
+                <div className="bg-white border border-emerald-200/80 rounded-sm p-5 space-y-3 shadow-xs">
+                  <div className="flex items-center gap-2 border-b border-emerald-100 pb-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <h3 className="text-xs font-bold font-heading uppercase tracking-wider text-emerald-950">
+                      What&apos;s Included
+                    </h3>
+                  </div>
+                  <ul className="space-y-2">
+                    {data.included_items.map((item: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {Array.isArray(data.excluded_items) && data.excluded_items.length > 0 && (
+                <div className="bg-white border border-rose-200/70 rounded-sm p-5 space-y-3 shadow-xs">
+                  <div className="flex items-center gap-2 border-b border-rose-100 pb-2.5">
+                    <XCircle className="w-4 h-4 text-rose-500" />
+                    <h3 className="text-xs font-bold font-heading uppercase tracking-wider text-rose-950">
+                      Not Included
+                    </h3>
+                  </div>
+                  <ul className="space-y-2">
+                    {data.excluded_items.map((item: string, idx: number) => (
+                      <li key={idx} className="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+                        <span className="text-rose-500 font-bold shrink-0 mt-0.5">✕</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Real Service Variants from Database */}
           {data.variants && data.variants.length > 0 && (
             <div className="bg-white border border-slate-200 rounded-sm p-6 space-y-3 shadow-xs">
-              <h3 className="text-sm font-semibold font-heading text-slate-900 uppercase tracking-wider">
-                Service Variants
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold font-heading text-slate-900 uppercase tracking-wider">
+                  Select Equipment / Service Variant
+                </h3>
+                {selectedVariant?.name && (
+                  <span className="text-[11px] font-semibold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-sm">
+                    Selected: {selectedVariant.name}
+                  </span>
+                )}
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                {data.variants.map((v: any) => (
-                  <div key={v.id} className="p-3 bg-slate-50 border border-slate-200 rounded-sm">
-                    <h4 className="text-xs font-bold font-heading text-slate-900">{v.name}</h4>
-                    {v.description && <p className="text-[11px] text-slate-500 mt-1">{v.description}</p>}
-                  </div>
-                ))}
+                {data.variants.map((v: any) => {
+                  const isChosen = selectedVariant?.id === v.id;
+                  return (
+                    <button
+                      type="button"
+                      key={v.id}
+                      onClick={() => handleSelectVariant(v)}
+                      className={`p-3 text-left border rounded-sm transition ${
+                        isChosen
+                          ? 'bg-blue-50/50 border-[#2563EB] ring-1 ring-[#2563EB]/30'
+                          : 'bg-slate-50 border-slate-200 hover:border-blue-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-xs font-bold font-heading text-slate-900">{v.name}</h4>
+                        {Number(v.price || 0) > 0 && (
+                          <span className="text-xs font-semibold text-[#2563EB]">₹{v.price}</span>
+                        )}
+                      </div>
+                      {v.description && <p className="text-[11px] text-slate-500 mt-1">{v.description}</p>}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -328,7 +424,7 @@ function ServiceDetailContent() {
               <div className="space-y-2.5">
                 {data.addons.map((addon: any) => {
                   const isSelected = selectedAddons.has(addon.id);
-                  const addonPrice = Number(addon.price || 99);
+                  const addonPrice = Number(addon.price || 0);
                   return (
                     <div
                       key={addon.id}

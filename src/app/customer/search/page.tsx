@@ -31,8 +31,8 @@ function CustomerSearchPageContent() {
     try {
       setLoading(true);
       const [srvRes, catRes]: any = await Promise.all([
-        apiClient('services/?page_size=100'),
-        apiClient('categories/'),
+        apiClient('services/?page_size=250'),
+        apiClient('categories/?page_size=250'),
       ]);
       setServices(deduplicateServices(extractList<CatalogServiceItem>(srvRes)));
       setCategories(deduplicateCategories(extractList<CatalogCategoryItem>(catRes)));

@@ -25,7 +25,7 @@ export default function TaskStackingPage() {
 
   useEffect(() => {
     let active = true;
-    apiClient('services/?page_size=100')
+    apiClient('services/?page_size=250')
       .then((res) => {
         if (!active) return;
         const list = extractList<StackService>(res);

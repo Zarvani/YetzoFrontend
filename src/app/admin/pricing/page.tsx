@@ -31,7 +31,7 @@ export default function AdminPricingPage() {
       const [servicePricing, taxRules, srvRes, cityRes]: any = await Promise.all([
         apiClient('pricing/service-pricing/').catch(() => []),
         apiClient('pricing/tax-rules/').catch(() => []),
-        apiClient('services/?page_size=100').catch(() => []),
+        apiClient('services/?page_size=250').catch(() => []),
         apiClient('locations/cities/').catch(() => []),
       ]);
 

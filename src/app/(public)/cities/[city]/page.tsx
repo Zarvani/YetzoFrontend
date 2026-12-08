@@ -75,7 +75,7 @@ export default async function CityDetailPage({ params }: PageProps) {
 
   let services: any[] = [];
   try {
-    const srvRes: any = await apiClient('services/?page_size=50');
+    const srvRes: any = await apiClient('services/?page_size=250');
     services = srvRes?.results || (Array.isArray(srvRes) ? srvRes : []);
   } catch {
     services = [];
