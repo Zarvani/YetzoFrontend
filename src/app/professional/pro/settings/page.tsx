@@ -123,7 +123,7 @@ export default function ProfessionalSettingsPage() {
             <div className="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200">
               <div>
                 <span className="font-bold text-slate-900 block">High-Priority Audio Dispatch Chimes</span>
-                <span className="text-[11px] text-slate-500">Play loud buzzer when an instant 15-min job arrives</span>
+                <span className="text-[11px] text-slate-500">Play loud buzzer when an instant instant job arrives</span>
               </div>
               <input
                 type="checkbox"

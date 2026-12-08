@@ -44,7 +44,7 @@ export default function AdminCmsPage() {
       ]);
       const bannerList = Array.isArray(bannersRes) ? bannersRes : bannersRes?.results || [];
       setBanners(bannerList.length > 0 ? bannerList : [
-        { id: 'b1', title: '15-Minute Instant House Help SLA', link_url: '/customer/booking', is_active: true },
+        { id: 'b1', title: 'Instant House Help Within Minutes', link_url: '/customer/booking', is_active: true },
         { id: 'b2', title: 'Task Stacking: 15% Off Second Chore', link_url: '/customer/booking', is_active: true },
         { id: 'b3', title: 'Daily Maid Pass: Verified Helpers from ₹99/hr', link_url: '/customer/booking/schedule', is_active: true },
       ]);
@@ -244,7 +244,7 @@ export default function AdminCmsPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 15-Minute Instant House Help SLA"
+                  placeholder="e.g. Instant House Help Within Minutes"
                   value={newBanner.title}
                   onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-200 rounded-sm focus:outline-none focus:border-blue-600"

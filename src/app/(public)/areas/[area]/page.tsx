@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const title = `Instant House Help & Chores in ${zone.name} | Yetzo 15-Min SLA`;
-  const description = `Book verified doorstep home services dispatched from ${zone.name} dark-cluster. Dispatched in 15 minutes with 30-day rework guarantee.`;
+  const title = `Instant House Help & Chores in ${zone.name} | Yetzo Instant SLA`;
+  const description = `Book verified doorstep home services dispatched from ${zone.name} dark-cluster. Dispatched within minutes with 30-day rework guarantee.`;
 
   return {
     title,
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       `home service ${zone.name}`,
       `maid in ${zone.name}`,
       `cleaning ${zone.name}`,
-      'yetzo 15 minutes',
+      'yetzo instant dispatch',
     ],
     openGraph: {
       title,
@@ -106,7 +106,7 @@ export default async function AreaDetailPage({ params }: PageProps) {
             </span>
             <span className="text-[11px] text-sky-400 font-semibold flex items-center gap-1">
               <Zap className="w-3.5 h-3.5 fill-sky-400" />
-              15-Min Express Arrival
+              Express Arrival Within Minutes
             </span>
           </div>
 

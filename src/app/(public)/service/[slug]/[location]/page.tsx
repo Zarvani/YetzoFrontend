@@ -66,7 +66,7 @@ export default function ServiceLocationDetailPage() {
               <div className="space-y-3">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-sm">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>15-Minute Dispatch Available in {cityLabel}</span>
+                  <span>Dispatch Within Minutes Available in {cityLabel}</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-[300] font-heading text-slate-900">
                   {title} in <span className="font-semibold text-[#2563EB]">{cityLabel}</span>

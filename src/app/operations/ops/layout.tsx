@@ -116,7 +116,7 @@ export default function OperationsLayout({ children }: { children: React.ReactNo
           </div>
           <div>
             <span className="text-[17px] font-bold text-white tracking-tight">YETZO <span className="text-[#38BDF8]">OPS</span></span>
-            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">15-Min Fleet Dispatch</p>
+            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Instant Fleet Dispatch</p>
           </div>
         </div>
         {sidebarNav}
@@ -163,7 +163,7 @@ export default function OperationsLayout({ children }: { children: React.ReactNo
           <div className="flex items-center gap-3 sm:gap-6 shrink-0">
             <div className="hidden sm:flex items-center gap-2 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full text-[11px] font-semibold text-blue-800">
               <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
-              <span>15-Min Live SLA Dispatch Online</span>
+              <span>Instant Live SLA Dispatch Online</span>
             </div>
 
             <button type="button" className="relative text-[#64748B] hover:text-[#0F172A] transition-colors">

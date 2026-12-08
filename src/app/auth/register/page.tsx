@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Zap, ArrowRight, AlertCircle, Loader2, Clock, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, AlertCircle, Loader2, Phone, User, ShieldCheck } from 'lucide-react';
+import { AuthShell } from '@/components/auth/AuthShell';
 
 export default function CustomerSignupPage() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function CustomerSignupPage() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone || phone.length < 10) {
-      setError('Please enter a valid 10-digit mobile number');
+      setError('Please enter a valid 10-digit mobile number.');
       return;
     }
 
@@ -29,7 +29,6 @@ export default function CustomerSignupPage() {
       const clean10 = digits.length > 10 && digits.startsWith('91') ? digits.slice(-10) : digits;
       const formattedPhone = `+91${clean10}`;
 
-      // 1. Send OTP via Yetzo Auth endpoint
       const res = await fetch('/api/proxy/v1/auth/otp/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -54,127 +53,122 @@ export default function CustomerSignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-sans">
-      {/* Header */}
-      <header className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-50">
-        <Link href="/" className="cursor-pointer flex items-center gap-2.5">
-          <div className="relative w-9 h-9 rounded-full overflow-hidden shadow-sm border border-slate-200 flex-shrink-0">
-            <Image src="/logo.jpg" alt="Yetzo" fill className="object-cover" priority />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-heading font-[300] tracking-[0.16em] text-xl text-slate-900 uppercase">Yetzo</span>
-            <span className="text-[8px] uppercase tracking-widest text-[#2563EB] font-bold -mt-1">Instant 15-Min Fleet</span>
-          </div>
-        </Link>
-        <Link
-          href="/auth/login"
-          className="text-xs font-bold text-slate-600 hover:text-[#2563EB] transition"
-        >
-          Already registered? <span className="text-[#2563EB] underline">Log in</span>
-        </Link>
-      </header>
+    <AuthShell step={1}>
+      <div className="space-y-2">
+        <span className="text-[10px] uppercase tracking-[0.2em] text-[#2563EB] font-bold font-heading block">
+          Create Customer Account
+        </span>
+        <h1 className="text-3xl font-[200] font-heading text-slate-900 tracking-tight">
+          Join <span className="font-[500] text-[#2563EB]">Yetzo</span>
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+          Book police-verified helpers, cooks, AC technicians, and deep cleaners on demand.
+        </p>
+      </div>
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-          
-          {/* Top Banner - Quick Commerce Vibe */}
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-[#2563EB] text-[10px] font-bold font-heading uppercase tracking-wider">
-              <Zap className="w-3 h-3 fill-[#2563EB]" />
-              <span>Doorstep House Help in 15 Minutes</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading tracking-tight">
-              Create Account
-            </h1>
-            <p className="text-xs text-slate-500 leading-relaxed font-body">
-              Join thousands of households booking verified domestic helpers, cooks, and cleaning professionals on-demand.
-            </p>
-          </div>
-
-          {error && (
-            <div className="p-3 bg-red-50 text-red-600 text-xs font-semibold rounded-xl border border-red-100 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSignup} className="space-y-4">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 font-heading mb-1.5">
-                Full Name (Optional)
-              </label>
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Priya Sharma"
-                className="w-full text-xs font-medium px-3.5 py-3 border border-slate-300 rounded-xl focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 font-heading mb-1.5">
-                Mobile Number *
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">
-                  +91
-                </span>
-                <input
-                  type="tel"
-                  required
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                  placeholder="9876543210"
-                  className="w-full text-xs font-bold px-3.5 py-3 pl-12 border border-slate-300 rounded-xl focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition tracking-wide text-slate-900"
-                />
-              </div>
-              <p className="text-[10px] text-slate-400 mt-1">
-                We will send an instant 6-digit SMS OTP for passwordless login.
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading || phone.length < 10}
-              className="w-full py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-xl font-bold font-heading text-xs uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Sending OTP...</span>
-                </>
-              ) : (
-                <>
-                  <span>Continue with OTP</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Trust Guarantees */}
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-[10px] text-slate-500 font-body">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span>100% Background-Verified</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span>15-Minute Express Arrival</span>
-            </div>
-          </div>
-
-          <p className="text-[10px] text-slate-400 text-center leading-normal">
-            By proceeding, you agree to Yetzo's{' '}
-            <Link href="/terms" className="underline hover:text-slate-600">Terms of Service</Link>{' '}
-            and{' '}
-            <Link href="/privacy" className="underline hover:text-slate-600">Privacy Policy</Link>.
-          </p>
-
+      {error && (
+        <div className="bg-rose-50 text-rose-700 px-4 py-3 rounded-sm text-xs font-medium flex items-center gap-2 border border-rose-200">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+          <span>{error}</span>
         </div>
-      </main>
-    </div>
+      )}
+
+      <form onSubmit={handleSignup} className="space-y-4">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="customer-signup-name"
+            className="block text-[11px] font-heading uppercase tracking-wider text-slate-700 font-semibold"
+          >
+            Full Name <span className="text-slate-400 normal-case">(Optional)</span>
+          </label>
+          <div className="flex items-center rounded-sm bg-slate-50/80 border border-slate-200 focus-within:bg-white focus-within:border-[#2563EB] focus-within:ring-4 focus-within:ring-blue-500/10 transition-all overflow-hidden">
+            <div className="px-3.5 py-3 text-slate-400">
+              <User className="w-4 h-4 text-[#2563EB]" />
+            </div>
+            <input
+              id="customer-signup-name"
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="e.g. Priya Sharma"
+              className="w-full bg-transparent pr-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="customer-signup-phone"
+            className="block text-[11px] font-heading uppercase tracking-wider text-slate-700 font-semibold"
+          >
+            Mobile Number *
+          </label>
+          <div className="flex items-center rounded-sm bg-slate-50/80 border border-slate-200 focus-within:bg-white focus-within:border-[#2563EB] focus-within:ring-4 focus-within:ring-blue-500/10 transition-all overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-3.5 border-r border-slate-200 bg-white text-slate-700 text-xs font-heading font-semibold shrink-0">
+              <Phone className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>+91</span>
+            </div>
+            <input
+              id="customer-signup-phone"
+              type="tel"
+              inputMode="numeric"
+              required
+              maxLength={10}
+              value={phone}
+              onChange={(e) => {
+                setError(null);
+                setPhone(e.target.value.replace(/\D/g, ''));
+              }}
+              placeholder="98765 43210"
+              className="w-full bg-transparent px-4 py-3.5 text-sm sm:text-base font-heading font-semibold tracking-wider text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none"
+            />
+          </div>
+          <p className="text-[11px] text-slate-500">
+            We&apos;ll send an instant 6-digit SMS OTP for passwordless registration.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || phone.length < 10}
+          className="w-full h-12 rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-45 text-white font-heading font-semibold text-xs uppercase tracking-[0.14em] shadow-lg shadow-blue-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Sending OTP...</span>
+            </>
+          ) : (
+            <>
+              <span>Continue with OTP</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="pt-5 border-t border-slate-100 space-y-3.5">
+        <div className="text-xs text-slate-500 text-center">
+          Already registered?{' '}
+          <Link href="/auth/login" className="text-[#2563EB] hover:underline font-semibold">
+            Sign in
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-2 text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-sm px-3.5 py-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
+          <span>
+            By continuing, you agree to Yetzo&apos;s{' '}
+            <Link href="/terms" className="text-slate-800 hover:text-[#2563EB] underline font-medium">
+              Terms
+            </Link>{' '}
+            &amp;{' '}
+            <Link href="/privacy" className="text-slate-800 hover:text-[#2563EB] underline font-medium">
+              Privacy Policy
+            </Link>.
+          </span>
+        </div>
+      </div>
+    </AuthShell>
   );
 }

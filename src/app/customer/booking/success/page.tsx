@@ -127,7 +127,7 @@ function BookingSuccessPageContent() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-sm border border-blue-200">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-            <span>15-Minute Instant Arrival SLA Active</span>
+            <span>Instant Arrival SLA Active</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-[300] font-heading text-slate-900 tracking-tight pt-1">

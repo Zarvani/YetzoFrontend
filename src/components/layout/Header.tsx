@@ -92,7 +92,7 @@ export function Header() {
                 YETZO
               </span>
               <span className="hidden sm:block text-[9px] uppercase tracking-widest text-[#2563EB] font-bold -mt-1 font-body">
-                INSTANT 15-MIN FLEET
+                INSTANT FLEET
               </span>
             </div>
           </Link>
@@ -109,7 +109,7 @@ export function Header() {
             <div className="flex flex-col min-w-0 pr-0.5">
               <div className="hidden sm:flex items-center gap-1">
                 <span className="text-[11px] font-black text-slate-900 tracking-tight truncate font-heading">
-                  Instant Dispatch in 15 Mins
+                  Instant Dispatch Within Minutes
                 </span>
                 <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-600 transition shrink-0" />
               </div>

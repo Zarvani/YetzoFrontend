@@ -67,7 +67,7 @@ export default function ProfessionalLoginPage() {
             </span>
             <h1 className="text-2xl font-black text-white mb-1">Partner Sign In</h1>
             <p className="text-xs text-slate-400 font-medium">
-              Enter your registered mobile number to manage jobs, receive 15-min dispatches, and track wallet earnings.
+              Enter your registered mobile number to manage jobs, receive instant dispatches, and track wallet earnings.
             </p>
           </div>
 

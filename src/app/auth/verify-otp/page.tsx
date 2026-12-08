@@ -1,12 +1,16 @@
 'use client';
+
 import React, { useState, useEffect, useRef, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { AlertCircle, CheckCircle2, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AuthShell } from '@/components/auth/AuthShell';
 
 function VerifyOtpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const phone = searchParams?.get('phone') || '';
-  
+
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -23,21 +27,40 @@ function VerifyOtpContent() {
   useEffect(() => {
     if (!phone) {
       router.replace('/auth/login');
+    } else {
+      inputRefs.current[0]?.focus();
     }
   }, [phone, router]);
 
   const handleChange = (index: number, value: string) => {
-    if (value.length > 1) value = value[0];
-    if (!/^\d*$/.test(value)) return;
-    
+    const cleaned = value.replace(/\D/g, '');
+    if (!cleaned) {
+      const next = [...otp];
+      next[index] = '';
+      setOtp(next);
+      return;
+    }
+
     const newOtp = [...otp];
-    newOtp[index] = value;
+    newOtp[index] = cleaned[0];
     setOtp(newOtp);
-    
-    // Auto focus next
-    if (value !== '' && index < 5) {
+    setError('');
+
+    if (index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    const digits = pasted.split('');
+    const filled = Array.from({ length: 6 }, (_, i) => digits[i] || '');
+    setOtp(filled);
+    setError('');
+    const focusIdx = Math.min(pasted.length, 5);
+    inputRefs.current[focusIdx]?.focus();
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
@@ -50,13 +73,13 @@ function VerifyOtpContent() {
     if (e) e.preventDefault();
     const otpValue = otp.join('');
     if (otpValue.length < 6) {
-      setError('Please enter the complete 6-digit OTP');
+      setError('Please enter the complete 6-digit OTP.');
       return;
     }
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -64,9 +87,9 @@ function VerifyOtpContent() {
         credentials: 'include',
         body: JSON.stringify({ phone_number: formatPhone(phone), otp: otpValue }),
       });
-      
+
       const data = await res.json();
-      
+
       if (res.ok && data.success) {
         window.dispatchEvent(new CustomEvent('auth-state-changed', { detail: { loggedIn: true } }));
         const rawRole = data.user?.role;
@@ -77,7 +100,6 @@ function VerifyOtpContent() {
           return;
         }
 
-        // Redirect based on role
         if (roleName === 'PROFESSIONAL' || roleName === 'PARTNER') {
           router.push('/professional/pro');
         } else if (['ADMIN', 'SUPER_ADMIN', 'KYC_MANAGER', 'FINANCE'].includes(roleName)) {
@@ -122,82 +144,102 @@ function VerifyOtpContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans">
-      <header className="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-md z-50">
-         <div onClick={() => router.back()} className="cursor-pointer w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-700 hover:bg-slate-100">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"/></svg>
-         </div>
-      </header>
+    <AuthShell step={2} backHref="/auth/login" backLabel="Change Number">
+      <div className="space-y-2">
+        <span className="text-[10px] uppercase tracking-[0.2em] text-[#2563EB] font-bold font-heading block">
+          2-Step Verification
+        </span>
+        <h1 className="text-3xl font-[200] font-heading text-slate-900 tracking-tight">
+          Verify your <span className="font-[500] text-[#2563EB]">6-digit code</span>
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+          Sent via SMS to{' '}
+          <span className="text-slate-900 font-semibold font-heading">
+            {phone.startsWith('+') ? phone : `+91 ${phone}`}
+          </span>
+        </p>
+      </div>
 
-      <main className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md">
-          <div className="mb-8">
-            <h1 className="text-3xl font-black text-slate-900 mb-2">Verify OTP 🔒</h1>
-            <p className="text-slate-500 font-medium">We&apos;ve sent a 6-digit verification code to <span className="text-slate-900 font-bold">{phone.startsWith('+') ? phone : `+91 ${phone}`}</span></p>
-          </div>
-
-          {resendMessage && (
-            <div className="bg-emerald-50 text-emerald-700 p-4 rounded-2xl mb-6 text-sm font-bold border border-emerald-100">
-              {resendMessage}
-            </div>
-          )}
-
-          {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-2xl mb-6 text-sm font-bold flex items-center gap-2 border border-red-100">
-              <svg className="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd"></path></svg>
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleVerify} className="space-y-8">
-            <div className="flex gap-2 sm:gap-3 justify-between">
-              {otp.map((digit, i) => (
-                <input
-                  key={i}
-                  ref={el => { inputRefs.current[i] = el; }}
-                  type="text"
-                  inputMode="numeric"
-                  value={digit}
-                  onChange={e => handleChange(i, e.target.value)}
-                  onKeyDown={e => handleKeyDown(i, e)}
-                  className="w-12 sm:w-14 h-14 sm:h-16 text-center text-2xl sm:text-3xl font-black text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
-                />
-              ))}
-            </div>
-
-            <button 
-              type="submit" 
-              disabled={loading || otp.join('').length < 6}
-              className="w-full bg-slate-900 hover:bg-black text-white font-black py-4 rounded-2xl transition-all shadow-xl shadow-slate-900/10 active:scale-[0.98] disabled:opacity-70 flex justify-center items-center h-14"
-            >
-              {loading ? (
-                <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : (
-                'Verify & Proceed'
-              )}
-            </button>
-          </form>
-          
-          <div className="mt-8 text-center text-sm font-medium text-slate-500">
-            Didn&apos;t receive the code?{' '}
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={resending}
-              className="text-blue-600 font-bold hover:underline disabled:opacity-50"
-            >
-              {resending ? 'Sending...' : 'Resend OTP'}
-            </button>
-          </div>
+      {resendMessage && (
+        <div className="bg-emerald-50 text-emerald-800 px-4 py-3 rounded-sm text-xs font-medium flex items-center gap-2 border border-emerald-200">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>{resendMessage}</span>
         </div>
-      </main>
-    </div>
+      )}
+
+      {error && (
+        <div className="bg-rose-50 text-rose-700 px-4 py-3 rounded-sm text-xs font-medium flex items-center gap-2 border border-rose-200">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleVerify} className="space-y-6">
+        <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+          {otp.map((digit, i) => (
+            <input
+              key={i}
+              ref={(el) => {
+                inputRefs.current[i] = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onPaste={handlePaste}
+              onChange={(e) => handleChange(i, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(i, e)}
+              className="w-full h-13 sm:h-14 text-center text-xl sm:text-2xl font-heading font-semibold text-slate-900 bg-slate-50/80 border border-slate-200 rounded-sm focus:outline-none focus:bg-white focus:border-[#2563EB] focus:ring-4 focus:ring-blue-500/10 transition-all"
+            />
+          ))}
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || otp.join('').length < 6}
+          className="w-full h-12 rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-45 text-white font-heading font-semibold text-xs uppercase tracking-[0.14em] shadow-lg shadow-blue-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Verifying Session...</span>
+            </>
+          ) : (
+            <>
+              <ShieldCheck className="w-4 h-4" />
+              <span>Verify &amp; Sign In</span>
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={resending}
+          className="inline-flex items-center gap-1.5 text-[#2563EB] hover:underline font-semibold disabled:opacity-50 transition cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
+          <span>{resending ? 'Resending...' : 'Resend 6-digit OTP'}</span>
+        </button>
+        <Link href="/auth/login" className="text-slate-500 hover:text-slate-900 transition">
+          Wrong number?
+        </Link>
+      </div>
+    </AuthShell>
   );
 }
 
 export default function VerifyOtpPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500 font-semibold text-sm">Loading verification...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white flex items-center justify-center text-slate-500 text-xs font-heading tracking-wider">
+          Loading verification...
+        </div>
+      }
+    >
       <VerifyOtpContent />
     </Suspense>
   );

@@ -105,7 +105,7 @@ export default function OperationsOverviewPage() {
             Central Operations Hub
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-xl font-[300] leading-relaxed">
-            Live telemetry for Yetzo Instant 10-15m dispatch SLAs, Yetzo verified bodycam feeds, and Yetzo Certified 30-day warranty rework claims.
+            Live telemetry for Yetzo Instant dispatch SLAs, Yetzo verified bodycam feeds, and Yetzo Certified 30-day warranty rework claims.
           </p>
         </div>
 
@@ -146,12 +146,12 @@ export default function OperationsOverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200/80 p-5 rounded-md shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Instant 15m SLA</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Instant Instant SLA</span>
             <Clock className="w-4 h-4 text-[#2563EB]" />
           </div>
           <div className="text-2xl font-[400] text-slate-900 font-['Montserrat',sans-serif]">{stats.slaAdherence}</div>
           <span className="text-[11px] text-blue-600 font-medium mt-1 inline-block">
-            Yetzo Instant 10-15m Benchmark Standard
+            Yetzo Instant Benchmark Standard
           </span>
         </div>
 
@@ -200,7 +200,7 @@ export default function OperationsOverviewPage() {
           </div>
           <h3 className="font-[400] text-slate-900 text-base mb-1 font-['Montserrat',sans-serif]">Live Dispatch Engine</h3>
           <p className="text-xs text-slate-500 leading-relaxed font-[300]">
-            Monitor real-time matching, instant 15-minute dispatch SLAs, and perform manual candidate overrides.
+            Monitor real-time matching, instant instant dispatch SLAs, and perform manual candidate overrides.
           </p>
           <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
             <span>Open Board</span>

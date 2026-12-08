@@ -109,7 +109,7 @@ function OpsBookingDetailContent() {
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Created on {new Date(booking?.created_at).toLocaleString()} • {booking?.is_instant ? '15-Min Instant Dispatch' : 'Scheduled Arrival'}
+            Created on {new Date(booking?.created_at).toLocaleString()} • {booking?.is_instant ? 'Instant Dispatch Within Minutes' : 'Scheduled Arrival'}
           </p>
         </div>
 

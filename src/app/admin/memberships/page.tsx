@@ -133,7 +133,7 @@ export default function AdminMembershipsPage() {
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
-                <span><strong className="font-semibold">Priority Dispatch</strong> in Yetzo Instant 10-15m queue</span>
+                <span><strong className="font-semibold">Priority Dispatch</strong> in Yetzo Instant priority queue</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />

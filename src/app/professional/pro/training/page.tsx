@@ -34,7 +34,7 @@ export default function ProfessionalTrainingPage() {
     },
     {
       id: 'm3',
-      title: 'Yetzo Instant 15-Min Rapid Response & Safety SOP',
+      title: 'Yetzo Instant Rapid Response & Safety SOP',
       duration: '3 mins',
       desc: 'Accepting instant micro-cluster jobs within 45 seconds, safe transit, and emergency SOS protocol.',
       completed: false,

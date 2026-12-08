@@ -21,7 +21,7 @@ export default function HelpPage() {
   ];
 
   const faqs = [
-    { q: 'How does Yetzo 15-Minute Instant dispatch work?', a: 'Our hyper-local algorithmic cluster dispatch assigns the nearest police-verified domestic pro within a 3km radius. Pros arrive equipped with uniform, bodycam badge, and cleaning kits in ~15 minutes.' },
+    { q: 'How does Yetzo Instant dispatch work?', a: 'Our hyper-local algorithmic cluster dispatch assigns the nearest police-verified domestic pro within a 3km radius. Pros arrive equipped with uniform, bodycam badge, and cleaning kits within minutes.' },
     { q: 'How does payment escrow work?', a: 'Your funds are safely held in escrow during booking. Funds are never released to the professional until the job is completed and you provide your 4-digit completion OTP at your door.' },
     { q: 'How does the 30-Day Service Guarantee work?', a: 'Eligible visits include our 30-day rework guarantee. If anything in the agreed scope falls short, raise a ticket within 30 days and our support desk will arrange a follow-up visit.' },
     { q: 'Are all domestic pros police verified?', a: 'Yes. 100% of Yetzo partners undergo biometric Aadhaar verification, court criminal history clearance, and permanent address verification before onboarding.' },

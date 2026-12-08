@@ -105,7 +105,7 @@ export default function OperationsDispatchBoard() {
             <h1 className="text-xl font-bold text-slate-900">Live Dispatch Operations Command</h1>
             <span className="flex items-center gap-1 text-[11px] font-bold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full">
               <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-              Yetzo Instant 10-15m Auto-Matching Active
+              Yetzo Instant Auto-Matching Active
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -133,7 +133,7 @@ export default function OperationsDispatchBoard() {
         </div>
 
         <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">15-Min Instant SLA</span>
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Instant Dispatch SLA</span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black text-amber-600">{instantCount}</span>
             <span className="text-xs text-slate-500">High Priority</span>
@@ -214,7 +214,7 @@ export default function OperationsDispatchBoard() {
                       {b.is_instant ? (
                         <span className="px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 flex items-center gap-1 w-max">
                           <Zap className="w-3 h-3 fill-amber-700" />
-                          15-Min Instant
+                          Instant
                         </span>
                       ) : (
                         <span className="text-slate-600 font-medium">

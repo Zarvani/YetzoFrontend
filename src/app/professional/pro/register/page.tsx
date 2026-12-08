@@ -130,7 +130,7 @@ export default function ProfessionalRegisterPage() {
               Register as a Yetzo Partner
             </h1>
             <p className="text-xs text-slate-400 leading-relaxed font-body">
-              Get guaranteed daily doorstep job dispatches within 15 minutes of your location. Earn weekly UPI payouts with transparent customer billing.
+              Get guaranteed daily doorstep job dispatches within minutes of your location. Earn weekly UPI payouts with transparent customer billing.
             </p>
 
             {/* Quick Benefits Banner (Urban Company style) */}

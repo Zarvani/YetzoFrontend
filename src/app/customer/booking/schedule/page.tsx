@@ -69,7 +69,7 @@ function BookingScheduleContent() {
     const isInstant = bookingMode === 'instant';
     const finalDate = isInstant ? new Date().toISOString().split('T')[0] : selectedDate;
     const finalSlot = isInstant 
-      ? '10-15 Min Instant Doorstep Arrival' 
+      ? 'Instant Doorstep Arrival' 
       : bookingMode === 'recurring' 
         ? `Daily Pass (${recurringFrequency.toUpperCase()}) - ${selectedSlotLabel}` 
         : selectedSlotLabel;
@@ -116,7 +116,7 @@ function BookingScheduleContent() {
 
         <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-sm border border-blue-200">
           <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-          <span>15-Minute Instant Arrival SLA Guaranteed</span>
+          <span>Instant Arrival Within Minutes Guaranteed</span>
         </div>
       </div>
 
@@ -132,7 +132,7 @@ function BookingScheduleContent() {
             When do you need help?
           </h1>
           <p className="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xl">
-            Choose instant dispatch for immediate doorstep arrival in 10-15 minutes, or reserve your preferred regular slot with a verified partner.
+            Choose instant dispatch for immediate doorstep arrival within minutes, or reserve your preferred regular slot with a verified partner.
           </p>
         </div>
 
@@ -160,7 +160,7 @@ function BookingScheduleContent() {
               <h3 className="font-heading font-medium text-sm text-slate-900">Instant Dispatch</h3>
             </div>
             <p className="text-[12px] text-slate-600 leading-relaxed font-body">
-              Partner dispatched immediately. Doorstep arrival in <strong className="text-blue-700 font-semibold">10–15 mins</strong>.
+              Partner dispatched immediately. Doorstep arrival <strong className="text-blue-700 font-semibold">within minutes</strong>.
             </p>
             <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
               <span className="text-blue-700 font-medium flex items-center gap-1">
@@ -246,7 +246,7 @@ function BookingScheduleContent() {
             </div>
             <div className="text-xs text-slate-700 leading-relaxed">
               <p className="font-semibold text-slate-900 font-heading text-sm">
-                Hyper-Local 15-Minute Instant Arrival
+                Hyper-Local Instant Arrival Within Minutes
               </p>
               <p className="mt-0.5">
                 Our automated dispatch engine matches you with the nearest certified partner within a 3km radius. Once confirmed, you will receive real-time GPS tracking and partner credential details.
@@ -303,7 +303,7 @@ function BookingScheduleContent() {
               ) : availableSlots.length === 0 ? (
                 <div className="p-6 text-center bg-slate-50 border border-slate-200 rounded-sm space-y-2">
                   <p className="text-xs font-semibold text-slate-700">No scheduled slots returned for {selectedDate}</p>
-                  <p className="text-[11px] text-slate-500">Pick another date or switch to 15-Min Instant Dispatch above.</p>
+                  <p className="text-[11px] text-slate-500">Pick another date or switch to Instant Dispatch Within Minutes above.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

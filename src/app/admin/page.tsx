@@ -103,7 +103,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
             <Zap className="w-3.5 h-3.5 text-amber-500" />
-            <span>Yetzo Instant 15-min arrival SLA: 98.2%</span>
+            <span>Yetzo Instant arrival SLA: 98.2%</span>
           </div>
         </div>
 

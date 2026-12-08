@@ -27,7 +27,7 @@ export default function CustomerReferralsPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const shareText = `Get ₹250 off your first Yetzo home service (15-min instant arrival & 30-day warranty). Use my referral code: ${referralCode}`;
+  const shareText = `Get ₹250 off your first Yetzo home service (instant arrival & 30-day warranty). Use my referral code: ${referralCode}`;
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
 
   return (

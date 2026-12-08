@@ -60,7 +60,7 @@ export default function NotificationsSettingsPage() {
     {
       id: 'service',
       title: 'Service & Dispatch Tracking',
-      desc: 'Real-time 15-min ETA updates, professional arrival, and bodycam session notices.',
+      desc: 'Real-time instant ETA updates, professional arrival, and bodycam session notices.',
       icon: Bell,
       checked: serviceUpdates,
       onChange: setServiceUpdates,

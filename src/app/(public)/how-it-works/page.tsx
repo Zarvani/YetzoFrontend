@@ -10,7 +10,7 @@ export default function HowItWorksPage() {
   const router = useRouter();
   const steps = [
     { step: '01', icon: <Search className="w-8 h-8 text-white" />, title: 'Browse & Select', desc: 'Search for the service you need from our catalog of verified household services across all home care categories.' },
-    { step: '02', icon: <Calendar className="w-8 h-8 text-white" />, title: 'Instant or Scheduled', desc: 'Choose 15-minute instant dispatch or pick a flexible 2-hour window. We work around your schedule, 7 days a week.' },
+    { step: '02', icon: <Calendar className="w-8 h-8 text-white" />, title: 'Instant or Scheduled', desc: 'Choose instant dispatch or pick a flexible 2-hour window. We work around your schedule, 7 days a week.' },
     { step: '03', icon: <MapPin className="w-8 h-8 text-white" />, title: 'Add Your Address', desc: 'Enter your location. Our hyper-local cluster dispatch finds the nearest available police-verified specialist.' },
     { step: '04', icon: <CreditCard className="w-8 h-8 text-white" />, title: 'Pay Securely via Escrow', desc: 'Pay via UPI, card, or cash. Your funds are held safely in escrow and released only after your door OTP.' },
     { step: '05', icon: <Home className="w-8 h-8 text-white" />, title: 'Get It Done with Guarantee', desc: 'Your certified pro arrives in uniform with photo ID, completes the job with SOP checklist, and cleans up.' },
@@ -20,7 +20,7 @@ export default function HowItWorksPage() {
     { icon: <RefreshCw className="w-8 h-8 text-[#2563EB] mx-auto" />, title: '30-Day Free Rework', desc: 'Complimentary redo within 30 days if you aren\'t completely satisfied.' },
     { icon: <CircleDollarSign className="w-8 h-8 text-[#2563EB] mx-auto" />, title: 'Transparent Pricing', desc: 'Standardized rate card with zero surge or hidden visit charges.' },
     { icon: <ShieldCheck className="w-8 h-8 text-[#2563EB] mx-auto" />, title: 'Verified Specialists', desc: '100% Aadhaar, background & SOP-certified service professionals.' },
-    { icon: <Clock className="w-8 h-8 text-[#2563EB] mx-auto" />, title: '15-Minute SLA Guarantee', desc: 'Automated cluster dispatch ensures rapid arrival at your doorstep.' },
+    { icon: <Clock className="w-8 h-8 text-[#2563EB] mx-auto" />, title: 'Instant Arrival Guarantee', desc: 'Automated cluster dispatch ensures rapid arrival at your doorstep.' },
   ];
 
   return (

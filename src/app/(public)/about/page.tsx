@@ -6,7 +6,7 @@ import { ShieldCheck, CircleDollarSign, Zap, Award } from 'lucide-react';
 export default function AboutPage() {
   const router = useRouter();
   const stats = [
-    { number: '15 Min', label: 'Instant Dispatch Target' },
+    { number: 'Minutes', label: 'Instant Dispatch Target' },
     { number: '100%', label: 'KYC & Police Verified' },
     { number: '30-Day', label: 'Rework Warranty' },
     { number: 'Fixed', label: 'Upfront Transparent Rates' },
@@ -14,7 +14,7 @@ export default function AboutPage() {
   const values = [
     { icon: <ShieldCheck className="w-7 h-7 text-[#2563EB]" />, title: 'Trust & Safety', desc: 'Every professional is background-verified and SOP-trained before they enter your home.' },
     { icon: <CircleDollarSign className="w-7 h-7 text-[#2563EB]" />, title: 'Transparent Pricing', desc: 'No hidden charges. What you see is what you pay. Dynamic pricing shown upfront.' },
-    { icon: <Zap className="w-7 h-7 text-[#2563EB] fill-[#2563EB]" />, title: 'Yetzo Instant', desc: 'Need someone right now? Our Instant mode dispatches a professional to you within 15 minutes.' },
+    { icon: <Zap className="w-7 h-7 text-[#2563EB] fill-[#2563EB]" />, title: 'Yetzo Instant', desc: 'Need someone right now? Our Instant mode dispatches a professional to you within minutes.' },
     { icon: <Award className="w-7 h-7 text-[#2563EB]" />, title: 'Service Guarantee', desc: '30-day rework guarantee on eligible services. Not satisfied? Our team will make it right.' },
   ];
 

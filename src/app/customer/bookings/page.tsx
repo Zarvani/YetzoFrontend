@@ -119,7 +119,7 @@ export default function BookingsPage() {
               No {filter !== 'ALL' ? filter.toLowerCase() : ''} bookings found
             </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-              Need quick house help right now? Our verified professionals arrive at your door in 10-15 minutes.
+              Need quick house help right now? Our verified professionals arrive at your door within minutes.
             </p>
             <div className="pt-2">
               <Link
@@ -163,7 +163,7 @@ export default function BookingsPage() {
                       Schedule & SLA
                     </span>
                     <span className="font-medium text-slate-700 mt-0.5 block">
-                      {b.is_instant ? '⚡ 15-Minute Instant Arrival' : b.scheduled_date || 'Scheduled Visit'}
+                      {b.is_instant ? '⚡ Instant Arrival Within Minutes' : b.scheduled_date || 'Scheduled Visit'}
                     </span>
                   </div>
 

@@ -166,7 +166,7 @@ function CustomerBookingHubPageContent() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-sm bg-blue-50 text-blue-800 text-[11px] font-semibold border border-blue-200">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-              <span>15-Minute Instant House Help SLA · Yetzo Quality Guaranteed</span>
+              <span>Instant House Help Within Minutes · Yetzo Quality Guaranteed</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-[300] font-heading text-slate-900 tracking-tight">
               Select Your Tasks & Stack Chores
@@ -226,7 +226,7 @@ function CustomerBookingHubPageContent() {
                     <span>Instant Doorstep Help</span>
                   </div>
                   <span className="text-[10px] uppercase font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-sm">
-                    15 Min SLA
+                    Instant SLA
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">

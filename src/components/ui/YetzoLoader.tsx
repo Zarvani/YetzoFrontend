@@ -15,7 +15,7 @@ export function YetzoLoader({
   size = 'md',
   variant = 'loader',
   text = 'Loading Yetzo Services...',
-  subtext = 'Fast 15-minute home dispatch',
+  subtext = 'Fast home dispatch within minutes',
   overlay = false,
 }: YetzoLoaderProps) {
   const sizeClasses = {

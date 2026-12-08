@@ -102,7 +102,7 @@ export default function ProfessionalReviewsPage() {
                   </div>
 
                   <p className="text-slate-600 text-xs">
-                    {r.comment || 'The professional arrived right on time within 15 minutes and did a fantastic, thorough job.'}
+                    {r.comment || 'The professional arrived right on time within minutes and did a fantastic, thorough job.'}
                   </p>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">

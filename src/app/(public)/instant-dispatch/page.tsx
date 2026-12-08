@@ -54,13 +54,13 @@ export default function InstantDispatchPage() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]"></span>
               </span>
               <span className="font-heading font-semibold uppercase tracking-wider">
-                15-Minute Instant Dispatch SLA
+                Instant Dispatch Within Minutes
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-[200] font-heading tracking-tight text-slate-900 leading-[1.1]">
               Verified professionals at your door{' '}
-              <span className="font-[400] text-[#2563EB]">within 15 minutes.</span>
+              <span className="font-[400] text-[#2563EB]">within minutes.</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
@@ -97,7 +97,7 @@ export default function InstantDispatchPage() {
                     Live Dispatch Pipeline
                   </span>
                 </div>
-                <span className="text-[11px] text-emerald-400 font-mono">SLA &lt;= 15 MIN</span>
+                <span className="text-[11px] text-emerald-400 font-mono">INSTANT DISPATCH SLA</span>
               </div>
 
               <div className="space-y-4">
@@ -152,7 +152,7 @@ export default function InstantDispatchPage() {
                 Rapid Arrival Catalog
               </span>
               <h2 className="text-2xl sm:text-3xl font-[200] font-heading text-slate-900 mt-1">
-                Ready for 15-Minute Dispatch
+                Ready for Dispatch Within Minutes
               </h2>
             </div>
             <Link

@@ -126,7 +126,7 @@ export default function AddressesPage() {
             </div>
             <h3 className="font-black text-lg text-slate-900 mb-1">No addresses saved</h3>
             <p className="text-slate-500 text-sm mb-6 max-w-sm mx-auto">
-              Add your home, office, or apartment address to enable instant 15-minute dispatch and scheduled bookings.
+              Add your home, office, or apartment address to enable instant instant dispatch and scheduled bookings.
             </p>
             <button
               onClick={() => setShowModal(true)}

@@ -212,7 +212,7 @@ export function ServiceCatalogCard({ service }: { service: CatalogServiceItem })
         )}
         <div className="absolute top-2.5 left-2.5">
           <span className="text-[10px] font-semibold text-white bg-[#2563EB]/95 backdrop-blur-xs px-2 py-0.5 rounded-sm uppercase tracking-wider font-heading">
-            {service.supports_instant !== false ? '15m SLA' : 'Verified'}
+            {service.supports_instant !== false ? 'Instant SLA' : 'Verified'}
           </span>
         </div>
         {numericRating > 0 && (

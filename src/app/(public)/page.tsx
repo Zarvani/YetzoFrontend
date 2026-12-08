@@ -118,7 +118,7 @@ export default function Homepage() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]"></span>
                 </span>
                 <span className="font-heading font-medium tracking-wide">
-                  15-Minute Instant House Help{selectedCity ? ` · Live in ${selectedCity}` : ' · Verified Local Pros'}
+                  Instant House Help Within Minutes{selectedCity ? ` · Live in ${selectedCity}` : ' · Verified Local Pros'}
                 </span>
               </div>
 
@@ -142,7 +142,7 @@ export default function Homepage() {
                       }`}
                   >
                     <Zap className="w-3.5 h-3.5 text-[#2563EB] fill-[#2563EB]" />
-                    <span>Instant (15 Mins)</span>
+                    <span>Instant (Within Minutes)</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('later')}
@@ -169,7 +169,7 @@ export default function Homepage() {
                   href="/customer/booking"
                   className="px-7 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-xs uppercase tracking-wider rounded-sm shadow-sm transition flex items-center justify-center gap-2 font-heading"
                 >
-                  <span>Book Instant Help (15-Min SLA)</span>
+                  <span>Book Instant Help</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
 
@@ -221,7 +221,7 @@ export default function Homepage() {
                     </span>
                   </div>
                   <span className="text-[11px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm font-semibold">
-                    ~12 Min Arrival
+                    Arrival Within Minutes
                   </span>
                 </div>
 
@@ -361,7 +361,7 @@ export default function Homepage() {
                 Explore Categories & Popular Services
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 font-body mt-1">
-                Transparent flat rates, police-verified specialists, and instant 15-minute doorstep dispatch.
+                Transparent flat rates, police-verified specialists, and instant doorstep dispatch within minutes.
               </p>
             </div>
             <Link
@@ -423,7 +423,7 @@ export default function Homepage() {
                 Yetzo is Coming to <span className="font-semibold text-[#2563EB]">{selectedCity}</span> in a few days!
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
-                We are currently onboarding police-verified helpers, setting up micro-hubs, and calibrating our 15-minute dispatch network in {selectedCity}.
+                We are currently onboarding police-verified helpers, setting up micro-hubs, and calibrating our instant dispatch network in {selectedCity}.
               </p>
 
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -679,7 +679,7 @@ export default function Homepage() {
                 Serving 11 Metropolitan Cities
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Express 15-minute dispatch available across all major micro-clusters.
+                Express instant dispatch available across all major micro-clusters.
               </p>
             </div>
 
@@ -713,7 +713,7 @@ export default function Homepage() {
                 Yetzo Mobile Experience
               </span>
               <h2 className="text-3xl sm:text-4xl font-[200] font-heading leading-tight text-white">
-                House help in 15 minutes, <br />
+                House help within minutes, <br />
                 <span className="text-sky-400 font-[300]">right in the palm of your hand.</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-body max-w-xl">

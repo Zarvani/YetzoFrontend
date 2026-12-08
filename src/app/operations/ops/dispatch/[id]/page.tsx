@@ -90,7 +90,7 @@ function OpsDispatchDetailContent() {
                 Dispatch Radar • Booking #{booking?.booking_number || bookingId?.slice(0, 8)}
               </h1>
               <p className="text-xs text-slate-500">
-                {booking?.is_instant ? '⚡ 15-Minute Instant Arrival SLA Queue' : '📅 Scheduled Dispatch'} • Priority Matching
+                {booking?.is_instant ? '⚡ Instant Arrival SLA Queue' : '📅 Scheduled Dispatch'} • Priority Matching
               </p>
             </div>
           </div>

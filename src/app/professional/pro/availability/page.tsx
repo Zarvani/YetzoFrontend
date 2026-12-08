@@ -57,7 +57,7 @@ export default function ProfessionalAvailabilityPage() {
             </h1>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               {isAvailable
-                ? 'Our dispatch engine is matching you to 15-minute instant arrival customer requests in your cluster.'
+                ? 'Our dispatch engine is matching you to instant arrival customer requests in your cluster.'
                 : 'Turn on duty when you are ready to receive new service orders and dispatch pings.'}
             </p>
           </div>

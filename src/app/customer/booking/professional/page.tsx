@@ -55,7 +55,7 @@ function BookingProfessionalContent() {
             <div>
               <h1 className="text-lg font-bold text-slate-900">Choose Service Expert</h1>
               <p className="text-xs text-slate-500">
-                Select automatic 15-min instant dispatch or choose a preferred top-rated specialist.
+                Select automatic instant dispatch or choose a preferred top-rated specialist.
               </p>
             </div>
           </div>
@@ -78,7 +78,7 @@ function BookingProfessionalContent() {
                   Instant Auto-Dispatch (Recommended)
                 </span>
                 <span className="text-[11px] font-extrabold uppercase bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full">
-                  10-15 Min SLA
+                  Instant SLA
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1">

@@ -89,7 +89,7 @@ export default function ProfessionalOnboardingPage() {
           <div>
             <h1 className="text-xl font-black text-slate-900">Partner Fleet Onboarding</h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Complete the verification milestones below to unlock live 15-minute customer dispatches.
+              Complete the verification milestones below to unlock live instant customer dispatches.
             </p>
           </div>
           <Link

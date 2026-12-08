@@ -33,7 +33,7 @@ export default function AdminReportsPage() {
     },
     {
       id: 'dispatch_sla',
-      name: 'Yetzo Instant 15-Min Instant Arrival & Cluster SLA Audit',
+      name: 'Yetzo Instant Arrival & Cluster SLA Audit',
       desc: 'Time from customer checkout to partner doorstep arrival, delay causes, and cancellations.',
       type: 'OPERATIONS',
       format: 'CSV / Excel',

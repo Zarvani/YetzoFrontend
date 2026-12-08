@@ -27,12 +27,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://yetzo.com"),
   title: {
-    default: "Yetzo | Instant House Help in 15 Minutes",
+    default: "Yetzo | Instant House Help Within Minutes",
     template: "%s | Yetzo",
   },
-  description: "India's premier on-demand house help platform. Verified maids, cooks, cleaning, and domestic chores dispatched in 15 minutes.",
+  description: "India's premier on-demand house help platform. Verified maids, cooks, cleaning, and domestic chores dispatched within minutes.",
   keywords: [
-    "house help in 15 minutes",
+    "house help within minutes",
     "on demand maid",
     "instant cooking service",
     "bathroom cleaning service",
@@ -65,8 +65,8 @@ export const metadata: Metadata = {
     "ICBM": "28.6328, 77.2995",
   },
   openGraph: {
-    title: "Yetzo | Instant House Help in 15 Minutes",
-    description: "Book background-verified home service professionals at your doorstep in 15 minutes. Sweeping, mopping, cooking, cleaning & laundry.",
+    title: "Yetzo | Instant House Help Within Minutes",
+    description: "Book background-verified home service professionals at your doorstep within minutes. Sweeping, mopping, cooking, cleaning & laundry.",
     url: "https://yetzo.com",
     siteName: "Yetzo",
     images: [
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
         url: "https://yetzo.com/logo.png",
         width: 1200,
         height: 630,
-        alt: "Yetzo - Instant House Help in 15 Minutes",
+        alt: "Yetzo - Instant House Help Within Minutes",
       },
     ],
     locale: "en_IN",
@@ -82,8 +82,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yetzo | Instant House Help in 15 Minutes",
-    description: "India's premier on-demand house help platform dispatched in 15 minutes.",
+    title: "Yetzo | Instant House Help Within Minutes",
+    description: "India's premier on-demand house help platform dispatched within minutes.",
     images: ["https://yetzo.com/logo.png"],
     creator: "@yetzo_in",
   },

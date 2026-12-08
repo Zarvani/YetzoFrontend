@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const title = `Instant House Help & Home Services in ${city.name} | Yetzo`;
-  const description = `Book background-verified home services across ${city.name}, ${city.state}. 15-minute express dispatch with 30-day service warranty.`;
+  const description = `Book background-verified home services across ${city.name}, ${city.state}. express dispatch within minutes with 30-day service warranty.`;
 
   return {
     title,
@@ -90,7 +90,7 @@ export default async function CityDetailPage({ params }: PageProps) {
           '@type': 'HomeAndConstructionBusiness',
           name: `Yetzo - ${city.name}`,
           url: `https://yetzo.com/cities/${citySlug}`,
-          description: `On-demand verified home services dispatched in 15 minutes across ${city.name}, ${city.state}.`,
+          description: `On-demand verified home services dispatched within minutes across ${city.name}, ${city.state}.`,
           address: {
             '@type': 'PostalAddress',
             addressLocality: city.name,
@@ -115,7 +115,7 @@ export default async function CityDetailPage({ params }: PageProps) {
             </span>
             <span className="text-[11px] text-sky-400 font-semibold flex items-center gap-1">
               <Zap className="w-3.5 h-3.5 fill-sky-400" />
-              15-Minute Dark-Cluster SLA
+              Instant Dark-Cluster SLA
             </span>
           </div>
 

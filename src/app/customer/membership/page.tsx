@@ -75,7 +75,7 @@ export default function CustomerMembershipPage() {
               Yetzo Club VIP Membership
             </h1>
             <p className="text-xs sm:text-sm text-amber-100/90 max-w-xl leading-relaxed">
-              Unlock 15% flat discount on every booking, 100% free cancellation, zero surge pricing, and priority dispatch on all 15-minute instant arrivals.
+              Unlock 15% flat discount on every booking, 100% free cancellation, zero surge pricing, and priority dispatch on all instant arrivals.
             </p>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function CustomerMembershipPage() {
           {[
             { title: '15% Flat Discount', desc: 'Save up to ₹1,500 every month on all chores & services', icon: Tag },
             { title: 'Zero Surge Fee', desc: 'No peak-hour multipliers or festival price surges', icon: Zap },
-            { title: 'Priority Dispatch', desc: 'Jumps directly to front of queue for 15-min arrival', icon: Clock },
+            { title: 'Priority Dispatch', desc: 'Jumps directly to front of queue for arrival within minutes', icon: Clock },
             { title: 'Free Cancellations', desc: 'Zero penalty fee up to 2 hours before scheduled slot', icon: ShieldCheck },
           ].map((b, i) => (
             <div key={i} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-2">

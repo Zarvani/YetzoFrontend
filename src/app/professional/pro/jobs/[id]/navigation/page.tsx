@@ -100,7 +100,7 @@ function ProJobNavigationContent() {
               </div>
               <div>
                 <span className="text-xs font-black text-slate-900">8 Mins Remaining</span>
-                <span className="text-[11px] text-slate-500 block">Distance: 2.1 km • 15m SLA</span>
+                <span className="text-[11px] text-slate-500 block">Distance: 2.1 km • Instant SLA</span>
               </div>
             </div>
 

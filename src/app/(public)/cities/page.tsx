@@ -24,7 +24,7 @@ export default async function CitiesPage() {
       <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-16 px-4 text-center text-white">
         <h1 className="text-4xl sm:text-5xl font-bold font-heading mb-4">Operational Cities</h1>
         <p className="text-slate-300 font-medium text-base sm:text-lg max-w-xl mx-auto">
-          Delivering 15-minute house help and verified home services across active metro clusters.
+          Delivering instant house help and verified home services across active metro clusters.
         </p>
       </section>
 

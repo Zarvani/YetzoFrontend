@@ -151,7 +151,7 @@ export function LocationPromptModal() {
           Where would you like your services done?
         </h3>
         <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Yetzo dispatches verified domestic helpers and technicians in 15 minutes. Enable live GPS location to find professionals near your doorstep.
+          Yetzo dispatches verified domestic helpers and technicians within minutes. Enable live GPS location to find professionals near your doorstep.
         </p>
 
         {errorMsg && (

@@ -167,7 +167,7 @@ export function AuthModal() {
                   YETZO
                 </span>
                 <span className="text-[10px] bg-blue-600/30 text-sky-400 border border-blue-500/40 px-1.5 py-0.2 rounded-sm font-bold">
-                  15-MIN FLEET
+                  INSTANT FLEET
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">

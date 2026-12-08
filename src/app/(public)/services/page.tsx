@@ -93,7 +93,7 @@ function ServicesPageContent() {
               Explore Categories &amp; All Services
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Transparent flat rates, police-verified specialists, and instant 15-minute doorstep dispatch.
+              Transparent flat rates, police-verified specialists, and instant doorstep dispatch within minutes.
             </p>
           </div>
 

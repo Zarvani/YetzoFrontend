@@ -214,7 +214,7 @@ function BookingLiveTrackContent() {
         <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
           <div className="space-y-4">
             
-            {/* ETA Card - Yetzo 15-Minute Instant Arrival */}
+            {/* ETA Card - Yetzo Instant Arrival */}
             <div className="bg-[#0B0F19] text-white p-5 rounded-sm shadow-md border border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold tracking-wider uppercase text-sky-400 flex items-center gap-1.5 font-heading">
@@ -222,7 +222,7 @@ function BookingLiveTrackContent() {
                   Doorstep ETA
                 </span>
                 <span className="text-[10px] bg-blue-950/80 text-sky-300 border border-blue-800/50 px-2 py-0.5 rounded-sm font-semibold uppercase tracking-wider">
-                  ⚡ 15-Min Yetzo SLA
+                  ⚡ Yetzo Instant SLA
                 </span>
               </div>
               <div className="flex items-baseline gap-2 pt-1">

@@ -309,7 +309,7 @@ export default function BookingPaymentPage() {
               <YetzoLoader
                 overlay
                 text="Holding Escrow Payment & Alerting Fleet..."
-                subtext="Locating verified 15-minute home professionals in your neighborhood"
+                subtext="Locating verified instant home professionals in your neighborhood"
               />
             )}
           </div>

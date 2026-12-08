@@ -218,7 +218,7 @@ function ServiceDetailContent() {
                   {data.supports_instant && (
                     <span className="text-[11px] text-sky-400 font-semibold flex items-center gap-1">
                       <Zap className="w-3.5 h-3.5 fill-sky-400" />
-                      15-Minute Instant SLA
+                      Instant Dispatch SLA
                     </span>
                   )}
                 </div>
@@ -302,7 +302,7 @@ function ServiceDetailContent() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold font-heading text-slate-900 uppercase">
-                  {data.supports_instant ? '15-Min Arrival SLA' : 'Scheduled Express'}
+                  {data.supports_instant ? 'Arrival Within Minutes SLA' : 'Scheduled Express'}
                 </h4>
                 <p className="text-[11px] text-slate-500">Dark-cluster dispatch</p>
               </div>
@@ -499,7 +499,7 @@ function ServiceDetailContent() {
               onClick={proceedToBooking}
               className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium font-heading uppercase tracking-wider text-xs rounded-sm shadow-sm transition flex items-center justify-center gap-2"
             >
-              <span>{data.supports_instant ? 'Book Instant (15-Min SLA)' : 'Book Service'}</span>
+              <span>{data.supports_instant ? 'Book Instant' : 'Book Service'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

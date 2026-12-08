@@ -21,7 +21,7 @@ export default function Loading() {
         {/* Pulsing Loading Message */}
         <div className="space-y-1.5 animate-pulse">
           <h3 className="text-base font-bold font-heading text-slate-900 tracking-tight">
-            Connecting to Yetzo 15-Min Dispatch...
+            Connecting to Yetzo Instant Dispatch...
           </h3>
           <p className="text-xs text-slate-500 font-medium">
             Finding verified nearby cleaners, cooks & professionals

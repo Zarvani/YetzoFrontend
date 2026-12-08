@@ -20,7 +20,7 @@ export default function ReviewsPage() {
     : '0.0';
   const platformStats = [
     { value: reviews.length > 0 ? `${avgScore} / 5` : 'No ratings yet', label: 'Verified Customer Rating', icon: <Star className="w-5 h-5 text-amber-400 fill-amber-400 inline" /> },
-    { value: '15 Min', label: 'Instant Arrival Target', icon: <ThumbsUp className="w-5 h-5 text-sky-400 inline" /> },
+    { value: 'Minutes', label: 'Instant Arrival Target', icon: <ThumbsUp className="w-5 h-5 text-sky-400 inline" /> },
     { value: String(reviews.length), label: 'Published Reviews', icon: <MessageSquare className="w-5 h-5 text-sky-400 inline" /> },
   ];
 

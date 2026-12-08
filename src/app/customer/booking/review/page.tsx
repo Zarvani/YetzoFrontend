@@ -133,10 +133,10 @@ function BookingReviewContent() {
               <Clock className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
               <div>
                 <span className="font-heading font-medium text-slate-900 block text-xs">
-                  {isInstant ? '15-Minute Instant Dispatch' : 'Scheduled Arrival Window'}
+                  {isInstant ? 'Instant Dispatch Within Minutes' : 'Scheduled Arrival Window'}
                 </span>
                 <p className="text-slate-500 mt-0.5 text-[11px]">
-                  {isInstant ? 'En route within 15 mins of OTP confirmation' : `${scheduledDate || 'Today'} • ${scheduledSlotLabel}`}
+                  {isInstant ? 'En route within minutes of OTP confirmation' : `${scheduledDate || 'Today'} • ${scheduledSlotLabel}`}
                 </p>
               </div>
             </div>
@@ -214,7 +214,7 @@ function BookingReviewContent() {
           {/* Escrow & Warranty Assurance */}
           <div className="p-3 bg-slate-50 border border-[#E5E7EB] rounded flex items-center gap-2 text-[11px] text-slate-500">
             <Sparkles className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-            <span>Includes 100% money-back guarantee if pro arrives later than 15 minutes.</span>
+            <span>Includes 100% money-back guarantee if instant arrival is delayed.</span>
           </div>
 
           <button

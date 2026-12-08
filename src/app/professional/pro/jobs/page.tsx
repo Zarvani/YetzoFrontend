@@ -107,7 +107,7 @@ export default function ProfessionalJobsPage() {
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Micro-cluster priority dispatching active. 15-min instant SLA.
+            Micro-cluster priority dispatching active. instant SLA.
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export default function ProfessionalJobsPage() {
             <Clock className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-sm font-bold text-slate-700">No active assigned jobs</h3>
             <p className="text-xs text-slate-400">
-              Keep your status online. New 15-min instant requests will ring your screen.
+              Keep your status online. New instant requests will ring your screen.
             </p>
           </div>
         ) : (

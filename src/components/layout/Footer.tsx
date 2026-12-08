@@ -16,7 +16,7 @@ export function Footer() {
               <Zap className="w-5 h-5 text-sky-400 fill-sky-400" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider font-heading">15-Minute SLA Guarantee</h4>
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider font-heading">Instant Arrival Guarantee</h4>
               <p className="text-[11px] text-slate-400 mt-0.5">Automated algorithmic cluster dispatch across 11 cities</p>
             </div>
           </div>
@@ -58,13 +58,13 @@ export function Footer() {
                   YETZO
                 </span>
                 <span className="text-[10px] uppercase tracking-widest text-[#38BDF8] font-bold font-body -mt-0.5">
-                  INSTANT 15-MIN FLEET
+                  INSTANT FLEET
                 </span>
               </div>
             </Link>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              India&apos;s premier on-demand house help platform. Dispatched in 15 minutes for cooking, cleaning, utensils, and routine domestic chores.
+              India&apos;s premier on-demand house help platform. Dispatched within minutes for cooking, cleaning, utensils, and routine domestic chores.
             </p>
 
             <div className="pt-2 space-y-2 text-xs text-slate-400">

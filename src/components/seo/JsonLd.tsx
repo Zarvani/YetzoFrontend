@@ -19,11 +19,11 @@ export const yetzoOrganizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'HomeAndConstructionBusiness',
   name: 'Yetzo',
-  alternateName: ['Yetzo Technologies', 'Yetzo Home Services', 'Yetzo Chores in 15 Minutes'],
+  alternateName: ['Yetzo Technologies', 'Yetzo Home Services', 'Yetzo Chores Within Minutes'],
   url: 'https://yetzo.com',
   logo: 'https://yetzo.com/logo.png',
   image: 'https://yetzo.com/yetzo_app_mockup.png',
-  description: "India's premier on-demand house help platform. Verified maids, cooks, cleaning, and domestic chores dispatched in 15 minutes.",
+  description: "India's premier on-demand house help platform. Verified maids, cooks, cleaning, and domestic chores dispatched within minutes.",
   priceRange: '₹149 - ₹1999',
   currenciesAccepted: 'INR',
   paymentAccepted: 'Cash, Credit Card, Debit Card, UPI, Net Banking',
@@ -68,7 +68,7 @@ export const yetzoOrganizationSchema = {
         itemOffered: {
           '@type': 'Service',
           name: 'Sweeping & Mopping',
-          description: 'Microfiber floor scrub, brooming & skirting sanitization dispatched in 15 mins.',
+          description: 'Microfiber floor scrub, brooming & skirting sanitization dispatched within minutes.',
         },
         price: '199',
         priceCurrency: 'INR',
@@ -78,7 +78,7 @@ export const yetzoOrganizationSchema = {
         itemOffered: {
           '@type': 'Service',
           name: 'Utensils & Sink Scrub',
-          description: 'Dishwashing, grease removal & drying rack stacking dispatched in 15 mins.',
+          description: 'Dishwashing, grease removal & drying rack stacking dispatched within minutes.',
         },
         price: '179',
         priceCurrency: 'INR',
@@ -88,7 +88,7 @@ export const yetzoOrganizationSchema = {
         itemOffered: {
           '@type': 'Service',
           name: 'Kitchen Meal Prep & Cooking',
-          description: 'Veggie chopping, dough kneading & 2-dish home cooking dispatched in 15 mins.',
+          description: 'Veggie chopping, dough kneading & 2-dish home cooking dispatched within minutes.',
         },
         price: '299',
         priceCurrency: 'INR',
@@ -98,7 +98,7 @@ export const yetzoOrganizationSchema = {
         itemOffered: {
           '@type': 'Service',
           name: 'Bathroom Deep Sanitization',
-          description: 'Tiles scrub, commode disinfection & mirror polish dispatched in 15 mins.',
+          description: 'Tiles scrub, commode disinfection & mirror polish dispatched within minutes.',
         },
         price: '249',
         priceCurrency: 'INR',
@@ -123,7 +123,7 @@ export const yetzoFaqSchema = {
       name: 'How quickly does Yetzo dispatch domestic house help?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Yetzo dispatches verified domestic helpers, cooks, and cleaning professionals to your doorstep within 15 minutes of booking in supported metro areas.',
+        text: 'Yetzo dispatches verified domestic helpers, cooks, and cleaning professionals to your doorstep within minutes of booking in supported metro areas.',
       },
     },
     {
@@ -163,7 +163,7 @@ export const yetzoFaqSchema = {
       name: 'Can I book single services directly without subscribing?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Yes, Yetzo offers on-demand instant single-chore bookings with zero mandatory subscriptions. Customers simply choose their chore, select their time or choose instant 15-minute dispatch, and pay upon completion.',
+        text: 'Yes, Yetzo offers on-demand instant single-chore bookings with zero mandatory subscriptions. Customers simply choose their chore, select their time or choose instant instant dispatch, and pay upon completion.',
       },
     },
   ],
